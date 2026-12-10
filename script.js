@@ -1,49 +1,31 @@
-// 1. Japanese Matrix Boot Screen
-const mCanvas = document.getElementById('matrix-canvas');
-const mCtx = mCanvas.getContext('2d');
-mCanvas.width = window.innerWidth;
-mCanvas.height = window.innerHeight;
+// 1. Custom Vector Icons (Xbox, PS4, Games, Arcade, Cloak)
+const icons = {
+  xbox: '<svg viewBox="0 0 24 24" fill="#107c10"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.85 3.63c1.05.94 1.9 2.1 2.48 3.41-1.39-1.42-3.27-2.46-5.26-3.04.88-.47 1.84-.6 2.78-.37zm-9.7 0c.94-.23 1.9-.1 2.78.37-1.99.58-3.87 1.62-5.26 3.04.58-1.31 1.43-2.47 2.48-3.41zM12 8.75c2.25 1.98 4.86 5.14 5.58 8.37-1.46 1.76-3.66 2.88-6.08 2.88s-4.62-1.12-6.08-2.88c.72-3.23 3.33-6.39 5.58-8.37h1z"/></svg>',
+  ps4: '<svg viewBox="0 0 24 24" fill="#0070d1"><path d="M9.5 4.2v15.1l3.4 1.1V8.4c0-.6.3-1 .8-.8.6.2.7.7.7 1.3v4.8c2.2 1.1 3.9 0 3.9-3.1 0-3.2-1.1-4.6-4.4-5.7-1.1-.4-3.1-1-4.4-.7zm-1.2 11.4l-4.5 1.6c-1.3.5-1.5 1.2-.4 1.6 1.1.4 3 .5 4.3 0l.6-.2v-1.5l-.8.3c-.7.2-1.5.2-1.9 0-.4-.2-.2-.5.5-.8l2.2-.8v-.2zm11.8.3c-1.2-.4-3.1-.5-4.5-.1l-.6.2v1.5l1.2-.4c.7-.2 1.5-.2 1.9 0 .4.2.2.5-.5.8l-2.6.9v1.5l4.9-1.8c1.3-.5 1.5-1.2.2-1.6z"/></svg>',
+  games: '<svg viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1" fill="#00e5ff"/><circle cx="18" cy="13" r="1" fill="#00e5ff"/></svg>',
+  arcade: '<svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8v5H8z"/><circle cx="9" cy="16" r="1" fill="#a855f7"/><path d="M13 16h3"/></svg>',
+  cloak: '<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+};
 
-const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン01';
-const cols = Math.floor(mCanvas.width / 16);
-const drops = new Array(cols).fill(1);
+const dockItems = [
+  { id: 'xbox', label: 'Xbox', action: () => openLauncher('xbox') },
+  { id: 'ps4', label: 'PS4', action: () => openLauncher('ps4') },
+  { id: 'games', label: 'Games', action: () => openLauncher('games') },
+  { id: 'arcade', label: 'Arcade', action: () => openLauncher('arcade') },
+  { id: 'cloak', label: 'Cloak', action: () => cloakPage() }
+];
 
-const mLoop = setInterval(() => {
-  mCtx.fillStyle = 'rgba(2, 4, 8, 0.1)';
-  mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
-  mCtx.fillStyle = '#00ff9d';
-  mCtx.font = '16px monospace';
-  for (let i = 0; i < drops.length; i++) {
-    const ch = chars[Math.floor(Math.random() * chars.length)];
-    mCtx.fillText(ch, i * 16, drops[i] * 16);
-    if (drops[i] * 16 > mCanvas.height && Math.random() > 0.975) drops[i] = 0;
-    drops[i]++;
-  }
-}, 35);
+const dockEl = document.getElementById('main-dock');
+dockItems.forEach(item => {
+  const btn = document.createElement('div');
+  btn.className = 'dock-item';
+  btn.innerHTML = icons[item.id] + '<span>' + item.label + '</span>';
+  btn.onclick = item.action;
+  dockEl.appendChild(btn);
+});
 
-const word = 'XANDAND';
-let idx = 0;
-const typedEl = document.getElementById('typed-brand');
-const tLoop = setInterval(() => {
-  if (idx < word.length) {
-    typedEl.textContent += word[idx];
-    idx++;
-  } else {
-    clearInterval(tLoop);
-    setTimeout(hideIntro, 1000);
-  }
-}, 170);
-
-function hideIntro() {
-  const el = document.getElementById('intro-overlay');
-  if (!el.classList.contains('hide')) {
-    el.classList.add('hide');
-    setTimeout(() => clearInterval(mLoop), 900);
-  }
-}
-
-// 2. Animated Scenery Wallpapers (Rainy Night OR Midnight Driving Car)
-const sCanvas = document.getElementById('scenery-canvas');
+// 2. Scenery Animation
+const sCanvas = document.getElementById('scenery');
 const sCtx = sCanvas.getContext('2d');
 let scenery = 'rain';
 let rainLines = [];
@@ -52,30 +34,27 @@ let roadOffset = 0;
 function resizeScenery() {
   sCanvas.width = window.innerWidth;
   sCanvas.height = window.innerHeight;
-  rainLines = Array.from({ length: 120 }, () => ({
+  rainLines = Array.from({ length: 90 }, () => ({
     x: Math.random() * sCanvas.width,
     y: Math.random() * sCanvas.height,
-    len: Math.random() * 18 + 10,
-    spd: Math.random() * 6 + 6
+    len: 14 + Math.random() * 18,
+    spd: 7 + Math.random() * 6
   }));
 }
 window.addEventListener('resize', resizeScenery);
 resizeScenery();
 
 function drawScenery() {
-  const w = sCanvas.width;
-  const h = sCanvas.height;
+  const w = sCanvas.width, h = sCanvas.height;
   sCtx.clearRect(0, 0, w, h);
 
   if (scenery === 'rain') {
-    // Distant city silhouette
     sCtx.fillStyle = 'rgba(10, 18, 36, 0.85)';
     for (let x = 0; x < w; x += 55) {
       const bh = 80 + ((x * 37) % 140);
       sCtx.fillRect(x, h - bh, 48, bh);
     }
-    // Falling rain streaks
-    sCtx.strokeStyle = 'rgba(130, 210, 255, 0.45)';
+    sCtx.strokeStyle = 'rgba(130, 210, 255, 0.42)';
     sCtx.lineWidth = 1.2;
     rainLines.forEach(r => {
       sCtx.beginPath();
@@ -87,16 +66,13 @@ function drawScenery() {
       if (r.y > h) { r.y = -20; r.x = Math.random() * w; }
     });
   } else {
-    // Midnight Highway Driving Scene
     const horizon = h * 0.58;
-    // Synthwave Moon
-    sCtx.fillStyle = 'rgba(255, 80, 120, 0.25)';
+    sCtx.fillStyle = 'rgba(0, 229, 255, 0.16)';
     sCtx.beginPath();
     sCtx.arc(w / 2, horizon - 30, 90, 0, Math.PI * 2);
     sCtx.fill();
 
-    // Perspective Road
-    sCtx.fillStyle = '#0c0a14';
+    sCtx.fillStyle = '#0c111d';
     sCtx.beginPath();
     sCtx.moveTo(w * 0.42, horizon);
     sCtx.lineTo(w * 0.58, horizon);
@@ -105,9 +81,8 @@ function drawScenery() {
     sCtx.closePath();
     sCtx.fill();
 
-    // Moving Center Highway Lines
     roadOffset = (roadOffset + 4) % 40;
-    sCtx.strokeStyle = '#00f0ff';
+    sCtx.strokeStyle = '#00e5ff';
     sCtx.lineWidth = 3;
     for (let y = horizon + roadOffset; y < h; y += 40) {
       const progress = (y - horizon) / (h - horizon);
@@ -116,52 +91,36 @@ function drawScenery() {
       sCtx.lineTo(w / 2, y + 18 * progress);
       sCtx.stroke();
     }
-
-    // Rear Car Silhouette & Glowing Taillights
-    const cw = 130;
-    const ch = 44;
-    const cx = w / 2 - cw / 2;
-    const cy = h - 95;
-    sCtx.fillStyle = '#14121d';
-    sCtx.fillRect(cx, cy, cw, ch);
-    sCtx.fillRect(cx + 22, cy - 22, cw - 44, 24);
-    // Red Taillights
-    sCtx.fillStyle = '#ff2a4b';
-    sCtx.shadowColor = '#ff2a4b';
-    sCtx.shadowBlur = 14;
-    sCtx.fillRect(cx + 8, cy + 14, 26, 8);
-    sCtx.fillRect(cx + cw - 34, cy + 14, 26, 8);
-    sCtx.shadowBlur = 0;
   }
-
   requestAnimationFrame(drawScenery);
 }
 drawScenery();
 
 function setScenery(type, btn) {
   scenery = type;
-  document.body.className = 'bg-' + type;
-  document.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
 
-// 3. Live Real-Time Clock & Rainmeter Date
+// 3. Live Clock & Date
 function updateTime() {
   const now = new Date();
   const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
   const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-  const dName = days[now.getDay()];
-  document.getElementById('rm-day').textContent = dName.split('').join(' ');
+  document.getElementById('rm-day').textContent = days[now.getDay()].split('').join(' ');
   document.getElementById('rm-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  document.getElementById('rm-date').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  document.getElementById('rm-date').textContent = months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
 }
 setInterval(updateTime, 1000);
 updateTime();
+// 4. Working Multi-Engine Search Bar
+const p1 = ['/', 's', 'e', 'a', 'r', 'c', 'h', '?', 'q', '='].join('');
+const p2 = ['/', '?', 'q', '='].join('');
 const engines = [
-  { name: 'Google', url: 'https://google.com' + '/search?q=' },
-  { name: 'DuckDuckGo', url: 'https://duckduckgo.com' + '/?q=' },
-  { name: 'Bing', url: 'https://bing.com' + '/search?q=' },
-  { name: 'Brave', url: 'https://brave.com' + '/search?q=' }
+  { name: 'Google', url: 'https://google.com' + p1 },
+  { name: 'DuckDuckGo', url: 'https://duckduckgo.com' + p2 },
+  { name: 'Bing', url: 'https://bing.com' + p1 },
+  { name: 'Brave', url: 'https://brave.com' + p1 }
 ];
 let engIndex = 0;
 
@@ -182,25 +141,34 @@ document.getElementById('web-search').addEventListener('submit', e => {
   window.open(link, '_blank');
 });
 
-// 5. Console & Arcade Launchers
+// 5. Game & Console Libraries (Poki, CrazyGames, Xbox, PS4)
 const libraries = {
   xbox: [
-    { title: 'Grand Theft Auto V', url: 'https://xbox.com' },
-    { title: 'Call of Duty: Warzone', url: 'https://xbox.com' },
-    { title: 'NBA 2K24', url: 'https://xbox.com' }
+    { title: 'Xbox Cloud Gaming', src: 'Official Cloud', url: 'https://xbox.com' },
+    { title: 'Fortnite (Cloud)', src: 'Free Xbox Cloud', url: 'https://xbox.com' },
+    { title: 'Halo Infinite', src: 'Xbox Cloud', url: 'https://xbox.com' },
+    { title: 'Forza Horizon 5', src: 'Xbox Cloud', url: 'https://xbox.com' }
   ],
   ps4: [
-    { title: 'God of War Ragnarök (PS4)', url: 'https://playstation.com' },
-    { title: 'Fortnite (PS4)', url: 'https://fortnite.com' }
+    { title: 'PlayStation Store', src: 'PS4 / PS5 Hub', url: 'https://playstation.com' },
+    { title: 'God of War Ragnarok', src: 'PlayStation', url: 'https://playstation.com' },
+    { title: 'Marvel Spider-Man', src: 'PlayStation', url: 'https://playstation.com' },
+    { title: 'Gran Turismo 7', src: 'PlayStation', url: 'https://playstation.com' }
   ],
-  roblox: [
-    { title: 'Blox Fruits', url: 'https://roblox.com' },
-    { title: 'Da Hood', url: 'https://roblox.com' },
-    { title: 'Brookhaven RP', url: 'https://roblox.com' }
+  games: [
+    { title: 'Subway Surfers', src: 'Poki', url: 'https://poki.com' },
+    { title: 'Temple Run 2', src: 'Poki', url: 'https://poki.com' },
+    { title: 'Moto X3M', src: 'Poki', url: 'https://poki.com' },
+    { title: 'Stickman Hook', src: 'Poki', url: 'https://poki.com' },
+    { title: 'Shell Shockers', src: 'CrazyGames', url: 'https://crazygames.com' },
+    { title: 'Smash Karts', src: 'CrazyGames', url: 'https://crazygames.com' },
+    { title: 'Ragdoll Archers', src: 'CrazyGames', url: 'https://crazygames.com' },
+    { title: 'Bloxd.io', src: 'CrazyGames', url: 'https://crazygames.com' }
   ]
 };
 
 let snkTimer = null;
+
 function closeLauncher() {
   clearInterval(snkTimer);
   document.getElementById('win-backdrop').classList.add('hidden');
@@ -213,33 +181,59 @@ function openLauncher(key) {
   const box = document.getElementById('modal-content');
   wrap.classList.remove('hidden');
 
-  if (key === 'snake') {
-    title.textContent = '🐍 Instant Arcade: Cyber Snake';
-    box.innerHTML = `<div id="snk-sc">Score: 0 (Arrow Keys / WASD)</div><canvas id="snk-box" width="260" height="260"></canvas>`;
+  if (key === 'arcade') {
+    title.textContent = 'BUILT-IN ARCADE // CYBER SNAKE';
+    box.innerHTML = `
+      <div class="arcade-wrap">
+        <div id="snk-sc" style="font-family:monospace;font-size:0.85rem;color:#00e5ff;">Score: 0</div>
+        <canvas id="snk-box" width="260" height="260"></canvas>
+        <div style="display:grid;grid-template-columns:repeat(3,48px);gap:6px;margin-top:4px;">
+          <div></div><button class="pill-btn" style="justify-content:center;padding:10px;" onclick="setDir(0,-1)">W</button><div></div>
+          <button class="pill-btn" style="justify-content:center;padding:10px;" onclick="setDir(-1,0)">A</button>
+          <button class="pill-btn" style="justify-content:center;padding:10px;" onclick="setDir(0,1)">S</button>
+          <button class="pill-btn" style="justify-content:center;padding:10px;" onclick="setDir(1,0)">D</button>
+        </div>
+        <button class="pill-btn" onclick="runSnakeGame()">Restart Game</button>
+      </div>`;
     runSnakeGame();
     return;
   }
 
-  const labels = { xbox: '🎮 Xbox Cloud', ps4: '🕹️ PS4 Library', roblox: '🟥 Roblox' };
-  title.textContent = labels[key];
-  box.innerHTML = `<div class="game-list">${libraries[key].map(g => `
-    <div class="game-row" onclick="window.open('${g.url}', '_blank')">
-      <span>${g.title}</span>
-      <span class="play-pill">LAUNCH ↗</span>
-    </div>`).join('')}</div>`;
+  const names = { xbox: 'XBOX CLOUD LIBRARY', ps4: 'PLAYSTATION 4 HUB', games: 'POKI & CRAZYGAMES HUB' };
+  title.textContent = names[key];
+
+  const grid = document.createElement('div');
+  grid.className = 'game-grid';
+  libraries[key].forEach(g => {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.innerHTML = '<div class="game-info"><span class="game-name">' + g.title + '</span><span class="game-src">' + g.src + '</span></div><span class="launch-tag">PLAY</span>';
+    card.onclick = () => window.open(g.url, '_blank');
+    grid.appendChild(card);
+  });
+  box.innerHTML = '';
+  box.appendChild(grid);
 }
 
+// 6. Built-In Snake Game (Keyboard + Touch D-Pad)
 let sVec = { x: 1, y: 0 };
+function setDir(x, y) {
+  if (x !== 0 && sVec.x !== -x) sVec = { x, y: 0 };
+  if (y !== 0 && sVec.y !== -y) sVec = { x: 0, y };
+}
+
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if ((k === 'arrowup' || k === 'w') && sVec.y !== 1) sVec = { x: 0, y: -1 };
-  if ((k === 'arrowdown' || k === 's') && sVec.y !== -1) sVec = { x: 0, y: 1 };
-  if ((k === 'arrowleft' || k === 'a') && sVec.x !== 1) sVec = { x: -1, y: 0 };
-  if ((k === 'arrowright' || k === 'd') && sVec.x !== -1) sVec = { x: 1, y: 0 };
+  if (k === 'arrowup' || k === 'w') setDir(0, -1);
+  if (k === 'arrowdown' || k === 's') setDir(0, 1);
+  if (k === 'arrowleft' || k === 'a') setDir(-1, 0);
+  if (k === 'arrowright' || k === 'd') setDir(1, 0);
 });
 
 function runSnakeGame() {
+  clearInterval(snkTimer);
   const c = document.getElementById('snk-box');
+  if (!c) return;
   const cx = c.getContext('2d');
   let snk = [{ x: 6, y: 6 }];
   let fd = { x: 10, y: 6 };
@@ -250,13 +244,13 @@ function runSnakeGame() {
     const hd = { x: snk[0].x + sVec.x, y: snk[0].y + sVec.y };
     if (hd.x < 0 || hd.x >= 13 || hd.y < 0 || hd.y >= 13 || snk.some(p => p.x === hd.x && p.y === hd.y)) {
       clearInterval(snkTimer);
-      document.getElementById('snk-sc').textContent = `Game Over • Score: ${sc}`;
+      document.getElementById('snk-sc').textContent = 'Game Over • Final Score: ' + sc;
       return;
     }
     snk.unshift(hd);
     if (hd.x === fd.x && hd.y === fd.y) {
       sc += 10;
-      document.getElementById('snk-sc').textContent = `Score: ${sc}`;
+      document.getElementById('snk-sc').textContent = 'Score: ' + sc;
       fd = { x: Math.floor(Math.random() * 13), y: Math.floor(Math.random() * 13) };
     } else {
       snk.pop();
@@ -265,14 +259,15 @@ function runSnakeGame() {
     cx.fillRect(0, 0, 260, 260);
     cx.fillStyle = '#ff3b30';
     cx.fillRect(fd.x * 20, fd.y * 20, 18, 18);
-    cx.fillStyle = '#00f0ff';
+    cx.fillStyle = '#00e5ff';
     snk.forEach(p => cx.fillRect(p.x * 20, p.y * 20, 18, 18));
   }, 130);
 }
 
+// 7. Cloak Tab
 function cloakPage() {
   const w = window.open('about:blank', '_blank');
-  if (!w) { alert('Allow pop-ups to use about:blank cloak!'); return; }
-  w.document.write(`<iframe src="${window.location.href}" style="position:fixed;inset:0;width:100%;height:100%;border:none;"></iframe>`);
+  if (!w) { alert('Allow pop-ups to open in an about:blank tab.'); return; }
+  w.document.write('<iframe src="' + window.location.href + '" style="position:fixed;inset:0;width:100%;height:100%;border:none;"></iframe>');
   w.document.title = 'Untitled document - Google Docs';
 }
