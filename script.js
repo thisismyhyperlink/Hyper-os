@@ -208,7 +208,7 @@ function openLauncher(key) {
     const card = document.createElement('div');
     card.className = 'game-card';
     card.innerHTML = '<div class="game-info"><span class="game-name">' + g.title + '</span><span class="game-src">' + g.src + '</span></div><span class="launch-tag">PLAY</span>';
-    card.onclick = () => window.open(g.url, '_blank');
+    card.onclick = () => launchInsideHud(g.title, g.url);
     grid.appendChild(card);
   });
   box.innerHTML = '';
@@ -263,11 +263,25 @@ function runSnakeGame() {
     snk.forEach(p => cx.fillRect(p.x * 20, p.y * 20, 18, 18));
   }, 130);
 }
-
 // 7. Cloak Tab
 function cloakPage() {
   const w = window.open('about:blank', '_blank');
   if (!w) { alert('Allow pop-ups to open in an about:blank tab.'); return; }
   w.document.write('<iframe src="' + window.location.href + '" style="position:fixed;inset:0;width:100%;height:100%;border:none;"></iframe>');
   w.document.title = 'Untitled document - Google Docs';
+}
+
+// 8. Launch Inside HUD Frame
+function launchInsideHud(titleText, gameUrl) {
+  const title = document.getElementById('modal-title');
+  const box = document.getElementById('modal-content');
+  title.textContent = titleText.toUpperCase();
+  box.innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:10px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<button class="pill-btn" onclick="openLauncher(\'games\')">Back to Library</button>' +
+        '<button class="pill-btn" onclick="document.getElementById(\'hud-frame\').requestFullscreen()">Fullscreen</button>' +
+      '</div>' +
+      '<iframe id="hud-frame" src="' + gameUrl + '" style="width:100%;height:420px;border:1px solid rgba(0,229,255,0.3);border-radius:12px;background:#050811;" allowfullscreen></iframe>' +
+    '</div>';
 }
