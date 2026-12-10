@@ -1,326 +1,280 @@
-const wpCanvas = document.getElementById('wallpaper-canvas');
-const wCtx = wpCanvas.getContext('2d');
-let currentTheme = 'cyber';
-let drops = [];
+// 1. Japanese Matrix Boot Screen
+const mCanvas = document.getElementById('matrix-canvas');
+const mCtx = mCanvas.getContext('2d');
+mCanvas.width = window.innerWidth;
+mCanvas.height = window.innerHeight;
 
-function resizeWallpaper() {
-  wpCanvas.width = window.innerWidth;
-  wpCanvas.height = window.innerHeight;
-  drops = Array.from({ length: 70 }, () => ({
-    x: Math.random() * wpCanvas.width,
-    y: Math.random() * wpCanvas.height,
-    r: Math.random() * 2.5 + 1,
-    vx: (Math.random() - 0.5) * 0.8,
-    vy: Math.random() * 1.2 + 0.4
+const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン01';
+const cols = Math.floor(mCanvas.width / 16);
+const drops = new Array(cols).fill(1);
+
+const mLoop = setInterval(() => {
+  mCtx.fillStyle = 'rgba(2, 4, 8, 0.1)';
+  mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+  mCtx.fillStyle = '#00ff9d';
+  mCtx.font = '16px monospace';
+  for (let i = 0; i < drops.length; i++) {
+    const ch = chars[Math.floor(Math.random() * chars.length)];
+    mCtx.fillText(ch, i * 16, drops[i] * 16);
+    if (drops[i] * 16 > mCanvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}, 35);
+
+const word = 'XANDAND';
+let idx = 0;
+const typedEl = document.getElementById('typed-brand');
+const tLoop = setInterval(() => {
+  if (idx < word.length) {
+    typedEl.textContent += word[idx];
+    idx++;
+  } else {
+    clearInterval(tLoop);
+    setTimeout(hideIntro, 1000);
+  }
+}, 170);
+
+function hideIntro() {
+  const el = document.getElementById('intro-overlay');
+  if (!el.classList.contains('hide')) {
+    el.classList.add('hide');
+    setTimeout(() => clearInterval(mLoop), 900);
+  }
+}
+
+// 2. Animated Scenery Wallpapers (Rainy Night OR Midnight Driving Car)
+const sCanvas = document.getElementById('scenery-canvas');
+const sCtx = sCanvas.getContext('2d');
+let scenery = 'rain';
+let rainLines = [];
+let roadOffset = 0;
+
+function resizeScenery() {
+  sCanvas.width = window.innerWidth;
+  sCanvas.height = window.innerHeight;
+  rainLines = Array.from({ length: 120 }, () => ({
+    x: Math.random() * sCanvas.width,
+    y: Math.random() * sCanvas.height,
+    len: Math.random() * 18 + 10,
+    spd: Math.random() * 6 + 6
   }));
 }
-window.addEventListener('resize', resizeWallpaper);
-resizeWallpaper();
+window.addEventListener('resize', resizeScenery);
+resizeScenery();
 
-function renderWallpaper() {
-  wCtx.clearRect(0, 0, wpCanvas.width, wpCanvas.height);
+function drawScenery() {
+  const w = sCanvas.width;
+  const h = sCanvas.height;
+  sCtx.clearRect(0, 0, w, h);
 
-  if (currentTheme === 'cyber') {
-    wCtx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
-    for (let x = 0; x < wpCanvas.width; x += 60) {
-      wCtx.beginPath(); wCtx.moveTo(x, 0); wCtx.lineTo(x, wpCanvas.height); wCtx.stroke();
+  if (scenery === 'rain') {
+    // Distant city silhouette
+    sCtx.fillStyle = 'rgba(10, 18, 36, 0.85)';
+    for (let x = 0; x < w; x += 55) {
+      const bh = 80 + ((x * 37) % 140);
+      sCtx.fillRect(x, h - bh, 48, bh);
     }
-    wCtx.fillStyle = 'rgba(0, 240, 255, 0.6)';
-    drops.forEach(d => {
-      d.y += d.vy;
-      if (d.y > wpCanvas.height) d.y = 0;
-      wCtx.fillRect(d.x, d.y, 2, 10);
+    // Falling rain streaks
+    sCtx.strokeStyle = 'rgba(130, 210, 255, 0.45)';
+    sCtx.lineWidth = 1.2;
+    rainLines.forEach(r => {
+      sCtx.beginPath();
+      sCtx.moveTo(r.x, r.y);
+      sCtx.lineTo(r.x - 3, r.y + r.len);
+      sCtx.stroke();
+      r.y += r.spd;
+      r.x -= 1.2;
+      if (r.y > h) { r.y = -20; r.x = Math.random() * w; }
     });
-  } else if (currentTheme === 'autumn') {
-    wCtx.fillStyle = 'rgba(255, 175, 75, 0.65)';
-    drops.forEach(d => {
-      d.x += Math.sin(d.y * 0.02) * 0.8;
-      d.y += d.vy * 0.9;
-      if (d.y > wpCanvas.height) d.y = 0;
-      wCtx.beginPath(); wCtx.arc(d.x, d.y, d.r + 1.5, 0, Math.PI * 2); wCtx.fill();
-    });
-  } else if (currentTheme === 'darkwave') {
-    wCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    const t = Date.now() * 0.0015;
-    for (let i = 0; i < 4; i++) {
-      wCtx.beginPath();
-      for (let x = 0; x <= wpCanvas.width; x += 25) {
-        const y = wpCanvas.height * 0.6 + Math.sin(x * 0.005 + t + i) * (35 + i * 12);
-        if (x === 0) wCtx.moveTo(x, y); else wCtx.lineTo(x, y);
-      }
-      wCtx.stroke();
+  } else {
+    // Midnight Highway Driving Scene
+    const horizon = h * 0.58;
+    // Synthwave Moon
+    sCtx.fillStyle = 'rgba(255, 80, 120, 0.25)';
+    sCtx.beginPath();
+    sCtx.arc(w / 2, horizon - 30, 90, 0, Math.PI * 2);
+    sCtx.fill();
+
+    // Perspective Road
+    sCtx.fillStyle = '#0c0a14';
+    sCtx.beginPath();
+    sCtx.moveTo(w * 0.42, horizon);
+    sCtx.lineTo(w * 0.58, horizon);
+    sCtx.lineTo(w * 0.95, h);
+    sCtx.lineTo(w * 0.05, h);
+    sCtx.closePath();
+    sCtx.fill();
+
+    // Moving Center Highway Lines
+    roadOffset = (roadOffset + 4) % 40;
+    sCtx.strokeStyle = '#00f0ff';
+    sCtx.lineWidth = 3;
+    for (let y = horizon + roadOffset; y < h; y += 40) {
+      const progress = (y - horizon) / (h - horizon);
+      sCtx.beginPath();
+      sCtx.moveTo(w / 2, y);
+      sCtx.lineTo(w / 2, y + 18 * progress);
+      sCtx.stroke();
     }
-  } else if (currentTheme === 'crimson') {
-    wCtx.fillStyle = 'rgba(255, 55, 80, 0.65)';
-    drops.forEach(d => {
-      d.y -= d.vy;
-      d.x += d.vx;
-      if (d.y < 0) d.y = wpCanvas.height;
-      wCtx.beginPath(); wCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2); wCtx.fill();
-    });
+
+    // Rear Car Silhouette & Glowing Taillights
+    const cw = 130;
+    const ch = 44;
+    const cx = w / 2 - cw / 2;
+    const cy = h - 95;
+    sCtx.fillStyle = '#14121d';
+    sCtx.fillRect(cx, cy, cw, ch);
+    sCtx.fillRect(cx + 22, cy - 22, cw - 44, 24);
+    // Red Taillights
+    sCtx.fillStyle = '#ff2a4b';
+    sCtx.shadowColor = '#ff2a4b';
+    sCtx.shadowBlur = 14;
+    sCtx.fillRect(cx + 8, cy + 14, 26, 8);
+    sCtx.fillRect(cx + cw - 34, cy + 14, 26, 8);
+    sCtx.shadowBlur = 0;
   }
-  requestAnimationFrame(renderWallpaper);
+
+  requestAnimationFrame(drawScenery);
 }
-renderWallpaper();
+drawScenery();
 
-function updateHUDClock() {
-  const now = new Date();
-  let hrs = now.getHours();
-  const ampm = hrs >= 12 ? 'PM' : 'AM';
-  hrs = hrs % 12 || 12;
-  const mins = String(now.getMinutes()).padStart(2, '0');
-
-  document.getElementById('hud-clock').textContent = `${String(hrs).padStart(2, '0')}:${mins}`;
-  document.getElementById('hud-ampm').textContent = ampm;
-
-  const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-  const weekdays = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-  const wd = weekdays[now.getDay()];
-
-  document.getElementById('hud-month').textContent = `${months[now.getMonth()]} ${now.getFullYear()}`;
-  document.getElementById('hud-daynum').textContent = now.getDate();
-  document.getElementById('hud-weekday').textContent = wd;
-  document.getElementById('hero-day').textContent = wd.split('').join(' ');
-}
-setInterval(updateHUDClock, 1000);
-updateHUDClock();
-
-let currentEngine = 'Google';
-const searchMap = {
-  Google: { badge: 'G', url: 'https://google.com' },
-  DuckDuckGo: { badge: 'D', url: 'https://duckduckgo.com' },
-  Bing: { badge: 'B', url: 'https://bing.com' },
-  Brave: { badge: 'Br', url: 'https://brave.com' }
-};
-
-document.getElementById('os-search-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const q = document.getElementById('os-search-input').value.trim();
-  if (!q) return;
-  const dest = (q.startsWith('http://') || q.startsWith('https://'))
-    ? q
-    : (q.includes('.') && !q.includes(' '))
-      ? 'https://' + q
-      : searchMap[currentEngine].url + encodeURIComponent(q);
-  window.open(dest, '_blank');
-});
-
-let gameInterval = null;
-let bestScore = Number(localStorage.getItem('hyper_v11_best') || 0);
-document.getElementById('top-score').textContent = `Best: ${bestScore}`;
-
-function recordScore(s) {
-  if (s > bestScore) {
-    bestScore = s;
-    localStorage.setItem('hyper_v11_best', bestScore);
-    document.getElementById('top-score').textContent = `Best: ${bestScore}`;
-  }
-}
-
-function closeAllWindows() {
-  clearInterval(gameInterval);
-  document.getElementById('os-window').classList.add('hidden');
-}
-
-function launchApp(app) {
-  clearInterval(gameInterval);
-  const overlay = document.getElementById('os-window');
-  const title = document.getElementById('window-title');
-  const body = document.getElementById('window-body');
-  overlay.classList.remove('hidden');
-
-  if (app === 'snake') {
-    title.textContent = '🐍 Cyber Snake';
-    body.innerHTML = `<div id="snk-score">Score: 0 • Use Arrow Keys or WASD</div><canvas id="snake-canvas" width="300" height="300"></canvas><div style="margin-top:8px;"><button class="pad-btn" onclick="sDir={x:0,y:-1}">⬆️</button> <button class="pad-btn" onclick="sDir={x:-1,y:0}">⬅️</button> <button class="pad-btn" onclick="sDir={x:0,y:1}">⬇️</button> <button class="pad-btn" onclick="sDir={x:1,y:0}">➡️</button></div>`;
-    runSnake();
-  } else if (app === '2048') {
-    title.textContent = '🔢 2048 Neon (Arrow Keys / WASD)';
-    body.innerHTML = `<div id="score-2048">Score: 0</div><div class="grid-2048" id="board-2048"></div>`;
-    run2048();
-  } else if (app === 'aim') {
-    title.textContent = '🎯 Aim Lab Reflex';
-    body.innerHTML = `<div id="aim-hud">Hits: 0 • 20s Left</div><div id="aim-box"><div id="aim-dot"></div></div>`;
-    runAim();
-  } else if (app === 'notes') {
-    title.textContent = '📝 Cloud Scratchpad (Auto-Saved)';
-    const saved = localStorage.getItem('hyper_v11_notes') || '';
-    body.innerHTML = `<textarea id="pad-notes" class="os-input" rows="9" placeholder="Write anything here...">${saved}</textarea>`;
-    document.getElementById('pad-notes').oninput = e => localStorage.setItem('hyper_v11_notes', e.target.value);
-  } else if (app === 'calc') {
-    title.textContent = '🧮 Calculator';
-    body.innerHTML = `<input id="calc-out" class="os-input" readonly style="text-align:right;font-size:1.2rem;" /><div class="calc-pad">${['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'].map(k => `<button class="pad-btn" onclick="calcKey('${k}')">${k}</button>`).join('')}</div>`;
-  } else if (app === 'settings') {
-    title.textContent = '⚙️ HYPER-OS Settings';
-    body.innerHTML = `
-      <div style="text-align:left;display:flex;flex-direction:column;gap:14px;">
-        <div>
-          <label style="font-size:0.85rem;color:#aaa;">Animated Wallpaper</label>
-          <div class="wp-grid">
-            <button class="wp-choice ${currentTheme==='cyber'?'active':''}" onclick="setTheme('cyber', this)">Cyber Matrix</button>
-            <button class="wp-choice ${currentTheme==='autumn'?'active':''}" onclick="setTheme('autumn', this)">Autumn Breeze</button>
-            <button class="wp-choice ${currentTheme==='darkwave'?'active':''}" onclick="setTheme('darkwave', this)">Obsidian Wave</button>
-            <button class="wp-choice ${currentTheme==='crimson'?'active':''}" onclick="setTheme('crimson', this)">Crimson Embers</button>
-          </div>
-        </div>
-        <div>
-          <label style="font-size:0.85rem;color:#aaa;">Default Search Engine</label>
-          <select id="eng-picker" class="os-select" style="margin-top:6px;" onchange="setEngine(this.value)">
-            <option value="Google" ${currentEngine==='Google'?'selected':''}>Google</option>
-            <option value="DuckDuckGo" ${currentEngine==='DuckDuckGo'?'selected':''}>DuckDuckGo</option>
-            <option value="Bing" ${currentEngine==='Bing'?'selected':''}>Bing</option>
-            <option value="Brave" ${currentEngine==='Brave'?'selected':''}>Brave Search</option>
-          </select>
-        </div>
-      </div>`;
-  }
-}
-
-function setTheme(theme, btn) {
-  currentTheme = theme;
-  document.body.className = `wp-${theme}`;
-  document.querySelectorAll('.wp-choice').forEach(b => b.classList.remove('active'));
+function setScenery(type, btn) {
+  scenery = type;
+  document.body.className = 'bg-' + type;
+  document.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
 
-function setEngine(eng) {
-  currentEngine = eng;
-  document.getElementById('top-engine').textContent = `Engine: ${eng}`;
-  document.getElementById('search-badge').textContent = searchMap[eng].badge;
-  document.getElementById('os-search-input').placeholder = `Search with ${eng} or type a URL...`;
+// 3. Live Real-Time Clock & Rainmeter Date
+function updateTime() {
+  const now = new Date();
+  const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+  const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  const dName = days[now.getDay()];
+  document.getElementById('rm-day').textContent = dName.split('').join(' ');
+  document.getElementById('rm-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('rm-date').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// 4. Working Search Bar
+const engines = [
+  { name: 'Google', url: 'https://google.com' },
+  { name: 'DuckDuckGo', url: 'https://duckduckgo.com' },
+  { name: 'Bing', url: 'https://bing.com' },
+  { name: 'Brave', url: 'https://brave.com' }
+];
+let engIndex = 0;
+
+function nextEngine() {
+  engIndex = (engIndex + 1) % engines.length;
+  document.getElementById('eng-btn').textContent = engines[engIndex].name;
 }
 
-let sDir = { x: 1, y: 0 };
-window.addEventListener('keydown', e => {
-  const k = e.key.toLowerCase();
-  if ((k === 'arrowup' || k === 'w') && sDir.y !== 1) sDir = { x: 0, y: -1 };
-  if ((k === 'arrowdown' || k === 's') && sDir.y !== -1) sDir = { x: 0, y: 1 };
-  if ((k === 'arrowleft' || k === 'a') && sDir.x !== 1) sDir = { x: -1, y: 0 };
-  if ((k === 'arrowright' || k === 'd') && sDir.x !== -1) sDir = { x: 1, y: 0 };
+document.getElementById('web-search').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = document.getElementById('web-input').value.trim();
+  if (!q) return;
+  const link = (q.startsWith('http://') || q.startsWith('https://'))
+    ? q
+    : (q.includes('.') && !q.includes(' '))
+      ? 'https://' + q
+      : engines[engIndex].url + encodeURIComponent(q);
+  window.open(link, '_blank');
 });
 
-function runSnake() {
-  const c = document.getElementById('snake-canvas');
-  const cx = c.getContext('2d');
-  let body = [{ x: 7, y: 7 }];
-  let food = { x: 11, y: 7 };
-  let score = 0;
-  sDir = { x: 1, y: 0 };
+// 5. Console & Arcade Launchers
+const libraries = {
+  xbox: [
+    { title: 'Grand Theft Auto V', url: 'https://xbox.com' },
+    { title: 'Call of Duty: Warzone', url: 'https://xbox.com' },
+    { title: 'NBA 2K24', url: 'https://xbox.com' }
+  ],
+  ps4: [
+    { title: 'God of War Ragnarök (PS4)', url: 'https://playstation.com' },
+    { title: 'Fortnite (PS4)', url: 'https://fortnite.com' }
+  ],
+  roblox: [
+    { title: 'Blox Fruits', url: 'https://roblox.com' },
+    { title: 'Da Hood', url: 'https://roblox.com' },
+    { title: 'Brookhaven RP', url: 'https://roblox.com' }
+  ]
+};
 
-  gameInterval = setInterval(() => {
-    const head = { x: body[0].x + sDir.x, y: body[0].y + sDir.y };
-    if (head.x < 0 || head.x >= 15 || head.y < 0 || head.y >= 15 || body.some(p => p.x === head.x && p.y === head.y)) {
-      clearInterval(gameInterval);
-      document.getElementById('snk-score').textContent = `Game Over • Final Score: ${score}`;
+let snkTimer = null;
+function closeLauncher() {
+  clearInterval(snkTimer);
+  document.getElementById('win-backdrop').classList.add('hidden');
+}
+
+function openLauncher(key) {
+  clearInterval(snkTimer);
+  const wrap = document.getElementById('win-backdrop');
+  const title = document.getElementById('modal-title');
+  const box = document.getElementById('modal-content');
+  wrap.classList.remove('hidden');
+
+  if (key === 'snake') {
+    title.textContent = '🐍 Instant Arcade: Cyber Snake';
+    box.innerHTML = `<div id="snk-sc">Score: 0 (Arrow Keys / WASD)</div><canvas id="snk-box" width="260" height="260"></canvas>`;
+    runSnakeGame();
+    return;
+  }
+
+  const labels = { xbox: '🎮 Xbox Cloud', ps4: '🕹️ PS4 Library', roblox: '🟥 Roblox' };
+  title.textContent = labels[key];
+  box.innerHTML = `<div class="game-list">${libraries[key].map(g => `
+    <div class="game-row" onclick="window.open('${g.url}', '_blank')">
+      <span>${g.title}</span>
+      <span class="play-pill">LAUNCH ↗</span>
+    </div>`).join('')}</div>`;
+}
+
+let sVec = { x: 1, y: 0 };
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if ((k === 'arrowup' || k === 'w') && sVec.y !== 1) sVec = { x: 0, y: -1 };
+  if ((k === 'arrowdown' || k === 's') && sVec.y !== -1) sVec = { x: 0, y: 1 };
+  if ((k === 'arrowleft' || k === 'a') && sVec.x !== 1) sVec = { x: -1, y: 0 };
+  if ((k === 'arrowright' || k === 'd') && sVec.x !== -1) sVec = { x: 1, y: 0 };
+});
+
+function runSnakeGame() {
+  const c = document.getElementById('snk-box');
+  const cx = c.getContext('2d');
+  let snk = [{ x: 6, y: 6 }];
+  let fd = { x: 10, y: 6 };
+  let sc = 0;
+  sVec = { x: 1, y: 0 };
+
+  snkTimer = setInterval(() => {
+    const hd = { x: snk[0].x + sVec.x, y: snk[0].y + sVec.y };
+    if (hd.x < 0 || hd.x >= 13 || hd.y < 0 || hd.y >= 13 || snk.some(p => p.x === hd.x && p.y === hd.y)) {
+      clearInterval(snkTimer);
+      document.getElementById('snk-sc').textContent = `Game Over • Score: ${sc}`;
       return;
     }
-    body.unshift(head);
-    if (head.x === food.x && head.y === food.y) {
-      score += 10;
-      recordScore(score);
-      document.getElementById('snk-score').textContent = `Score: ${score}`;
-      food = { x: Math.floor(Math.random() * 15), y: Math.floor(Math.random() * 15) };
+    snk.unshift(hd);
+    if (hd.x === fd.x && hd.y === fd.y) {
+      sc += 10;
+      document.getElementById('snk-sc').textContent = `Score: ${sc}`;
+      fd = { x: Math.floor(Math.random() * 13), y: Math.floor(Math.random() * 13) };
     } else {
-      body.pop();
+      snk.pop();
     }
-    cx.fillStyle = '#060912'; cx.fillRect(0, 0, 300, 300);
-    cx.fillStyle = '#ff3b30'; cx.fillRect(food.x * 20, food.y * 20, 18, 18);
-    cx.fillStyle = '#00f0ff'; body.forEach(p => cx.fillRect(p.x * 20, p.y * 20, 18, 18));
-  }, 120);
-  function run2048() {
-let grid = Array(16).fill(0);
-let score = 0;
-function addTile() {
-const empty = grid.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1);
-if (empty.length) grid[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+    cx.fillStyle = '#050811';
+    cx.fillRect(0, 0, 260, 260);
+    cx.fillStyle = '#ff3b30';
+    cx.fillRect(fd.x * 20, fd.y * 20, 18, 18);
+    cx.fillStyle = '#00f0ff';
+    snk.forEach(p => cx.fillRect(p.x * 20, p.y * 20, 18, 18));
+  }, 130);
 }
-function draw() {
-const board = document.getElementById('board-2048');
-if (!board) return;
-board.innerHTML = grid.map(v => <div class="cell-2048" style="color:${v >= 8 ? '#00f0ff' : '#fff'}">${v || ''}</div>).join('');
-document.getElementById('score-2048').textContent = Score: ${score};
-}
-function slide(row) {
-let arr = row.filter(v => v);
-for (let i = 0; i < arr.length - 1; i++) {
-if (arr[i] === arr[i + 1]) { arr[i] *= 2; score += arr[i]; recordScore(score); arr[i + 1] = 0; }
-}
-arr = arr.filter(v => v);
-while (arr.length < 4) arr.push(0);
-return arr;
-}
-function move(dir) {
-const old = grid.join(',');
-for (let i = 0; i < 4; i++) {
-let row = new Array();
-for (let j = 0; j < 4; j++) {
-const idx = dir === 'L' ? i * 4 + j : dir === 'R' ? i * 4 + (3 - j) : dir === 'U' ? j * 4 + i : (3 - j) * 4 + i;
-row.push(grid[idx]);
-}
-const res = slide(row);
-for (let j = 0; j < 4; j++) {
-const idx = dir === 'L' ? i * 4 + j : dir === 'R' ? i * 4 + (3 - j) : dir === 'U' ? j * 4 + i : (3 - j) * 4 + i;
-grid[idx] = res[j];
-}
-}
-if (old !== grid.join(',')) { addTile(); draw(); }
-}
-window.onkeydown = e => {
-if (!document.getElementById('board-2048')) return;
-if (e.key === 'ArrowLeft') move('L');
-if (e.key === 'ArrowRight') move('R');
-if (e.key === 'ArrowUp') move('U');
-if (e.key === 'ArrowDown') move('D');
-};
-addTile(); addTile(); draw();
-}
-function runAim() {
-const box = document.getElementById('aim-box');
-const dot = document.getElementById('aim-dot');
-let hits = 0, sec = 20;
-function hop() {
-dot.style.left = Math.floor(Math.random() * (box.clientWidth - 40)) + 'px';
-dot.style.top = Math.floor(Math.random() * (box.clientHeight - 40)) + 'px';
-}
-hop();
-dot.onclick = () => {
-if (sec <= 0) return;
-hits++;
-recordScore(hits * 10);
-document.getElementById('aim-hud').textContent = Hits: ${hits} • ${sec}s Left;
-hop();
-};
-gameInterval = setInterval(() => {
-sec--;
-document.getElementById('aim-hud').textContent = Hits: ${hits} • ${sec}s Left;
-if (sec <= 0) { clearInterval(gameInterval); dot.style.display = 'none'; }
-}, 1000);
-}
-function calcKey(k) {
-const out = document.getElementById('calc-out');
-if (k === 'C') out.value = '';
-else if (k === '=') { try { out.value = Function('"use strict";return (' + out.value + ')')(); } catch { out.value = 'Error'; } }
-else out.value += k;
-}
-let actx = null, playing = false, synthLoop = null;
-function toggleSynth() {
-const lbl = document.getElementById('synth-label');
-if (playing) { clearInterval(synthLoop); playing = false; lbl.textContent = 'Click to Play'; return; }
-actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-playing = true; lbl.textContent = 'Playing Chords...';
-const freqs = new Array(220, 261.63, 329.63, 392.00, 293.66, 349.23);
-let i = 0;
-synthLoop = setInterval(() => {
-const o = actx.createOscillator(), g = actx.createGain();
-o.type = 'sine'; o.frequency.value = freqs[i % freqs.length];
-g.gain.setValueAtTime(0.05, actx.currentTime);
-g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 1.4);
-o.connect(g); g.connect(actx.destination);
-o.start(); o.stop(actx.currentTime + 1.4); i++;
-}, 1500);
-}
-function openCloaked() {
-const win = window.open('about:blank', '_blank');
-if (!win) { alert('Allow pop-ups to open in about:blank cloak mode!'); return; }
-win.document.write(<iframe src="${window.location.href}" style="position:fixed;inset:0;width:100%;height:100%;border:none;"></iframe>);
-win.document.title = 'Untitled document - Google Docs';
+
+function cloakPage() {
+  const w = window.open('about:blank', '_blank');
+  if (!w) { alert('Allow pop-ups to use about:blank cloak!'); return; }
+  w.document.write(`<iframe src="${window.location.href}" style="position:fixed;inset:0;width:100%;height:100%;border:none;"></iframe>`);
+  w.document.title = 'Untitled document - Google Docs';
 }
