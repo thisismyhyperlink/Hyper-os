@@ -3,118 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HYPER-OS // v11.0</title>
+  <title>XANDAND</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="wp-cyber">
-  <canvas id="wallpaper-canvas"></canvas>
+<body class="bg-rain">
+  <!-- Japanese Matrix Boot Screen -->
+  <div id="intro-overlay">
+    <canvas id="matrix-canvas"></canvas>
+    <div class="intro-box">
+      <div class="jp-tag">システム起動 // XANDAND OS</div>
+      <div class="typed-brand" id="typed-brand"></div><br>
+      <button class="enter-btn" onclick="hideIntro()">ENTER DESKTOP ➔</button>
+    </div>
+  </div>
 
-  <header class="os-topbar">
-    <div class="os-brand">HYPER-OS <span class="ver">v11.0</span></div>
-    <div class="os-telemetry">
-      <span class="pulse-dot"></span>
-      <span id="top-engine">Engine: Google</span>
-      <span>•</span>
-      <span id="top-score">Best: 0</span>
+  <!-- Live Scenery Wallpaper Canvas (Rain or Driving Car) -->
+  <canvas id="scenery-canvas"></canvas>
+
+  <!-- Minimal Top HUD Bar -->
+  <header class="top-hud">
+    <div class="hud-logo">XANDAND</div>
+    <div class="bg-switcher">
+      <button class="bg-btn active" onclick="setScenery('rain', this)">🌧️ Rainy Night</button>
+      <button class="bg-btn" onclick="setScenery('car', this)">🏎️ Midnight Drive</button>
     </div>
   </header>
 
-  <main class="desktop-grid">
-    <aside class="hud-left">
-      <div class="glass-widget time-card">
-        <div class="time-main" id="hud-clock">02:47</div>
-        <div class="time-ampm" id="hud-ampm">AM</div>
-      </div>
+  <!-- Clean Rainmeter Desktop Centerpiece -->
+  <main class="desktop-center">
+    <div class="rm-day" id="rm-day">T H U R S D A Y</div>
+    <div class="rm-clock" id="rm-clock">03:15 AM</div>
+    <div class="rm-date" id="rm-date">DECEMBER 10, 2026</div>
 
-      <div class="glass-widget date-card">
-        <div class="date-month" id="hud-month">DECEMBER 2026</div>
-        <div class="date-num" id="hud-daynum">10</div>
-        <div class="date-weekday" id="hud-weekday">THURSDAY</div>
-      </div>
-
-      <div class="glass-widget audio-card" onclick="toggleSynth()">
-        <div class="audio-icon" id="synth-icon">🎧</div>
-        <div>
-          <div class="audio-title">Ambient Synth</div>
-          <div class="audio-sub" id="synth-label">Click to Play</div>
-        </div>
-      </div>
-    </aside>
-
-    <section class="hud-center">
-      <h1 class="rainmeter-day" id="hero-day">T H U R S D A Y</h1>
-
-      <form id="os-search-form" class="glass-search">
-        <span class="search-badge" id="search-badge">G</span>
-        <input type="text" id="os-search-input" placeholder="Search with Google or type a URL..." autocomplete="off" />
-        <button type="submit">GO</button>
-      </form>
-
-      <div class="launcher-section">
-        <div class="launcher-label">APPLICATIONS & ARCADE</div>
-        <div class="icon-grid">
-          <button class="app-tile" onclick="launchApp('snake')">
-            <div class="app-icon bg-cyan">🐍</div>
-            <span>Snake</span>
-          </button>
-
-          <button class="app-tile" onclick="launchApp('2048')">
-            <div class="app-icon bg-purple">🔢</div>
-            <span>2048</span>
-          </button>
-
-          <button class="app-tile" onclick="launchApp('aim')">
-            <div class="app-icon bg-red">🎯</div>
-            <span>Aim Lab</span>
-          </button>
-
-          <button class="app-tile" onclick="launchApp('notes')">
-            <div class="app-icon bg-amber">📝</div>
-            <span>Notes</span>
-          </button>
-
-          <button class="app-tile" onclick="launchApp('calc')">
-            <div class="app-icon bg-emerald">🧮</div>
-            <span>Calc</span>
-          </button>
-
-          <button class="app-tile" onclick="launchApp('settings')">
-            <div class="app-icon bg-slate">⚙️</div>
-            <span>Settings</span>
-          </button>
-        </div>
-      </div>
-    </section>
+    <form id="web-search" class="glass-bar">
+      <button type="button" class="eng-btn" id="eng-btn" onclick="nextEngine()">Google</button>
+      <input type="text" id="web-input" placeholder="Search the web or enter URL..." autocomplete="off" />
+      <button type="submit" class="go-btn">GO</button>
+    </form>
   </main>
 
-  <nav class="glass-dock">
-    <button class="dock-btn" onclick="closeAllWindows()" title="Desktop">🏠</button>
-    <button class="dock-btn" onclick="launchApp('snake')" title="Cyber Snake">🐍</button>
-    <button class="dock-btn" onclick="launchApp('2048')" title="2048 Neon">🔢</button>
-    <button class="dock-btn" onclick="launchApp('aim')" title="Aim Lab">🎯</button>
-    <button class="dock-btn" onclick="launchApp('notes')" title="Scratchpad">📝</button>
-    <div class="dock-divider"></div>
-    <button class="dock-btn" onclick="launchApp('settings')" title="Settings">⚙️</button>
-    <button class="dock-btn" onclick="openCloaked()" title="Open in about:blank Cloak">🥷</button>
+  <!-- Compact iPad-Style Bottom Glass Dock -->
+  <nav class="mini-dock">
+    <button class="dock-app" onclick="openLauncher('xbox')" title="Xbox Cloud">🎮<span>Xbox</span></button>
+    <button class="dock-app" onclick="openLauncher('ps4')" title="PS4 Remote">🕹️<span>PS4</span></button>
+    <button class="dock-app" onclick="openLauncher('roblox')" title="Roblox">🟥<span>Roblox</span></button>
+    <button class="dock-app" onclick="openLauncher('snake')" title="Playable Arcade">🐍<span>Arcade</span></button>
+    <button class="dock-app" onclick="cloakPage()" title="about:blank Cloak">🥷<span>Cloak</span></button>
   </nav>
 
-  <div id="os-window" class="window-overlay hidden">
-    <div class="glass-window">
-      <div class="window-bar">
-        <div class="window-dots">
-          <span class="w-dot red" onclick="closeAllWindows()"></span>
-          <span class="w-dot yellow"></span>
-          <span class="w-dot green"></span>
-        </div>
-        <span class="window-title" id="window-title">Application</span>
-        <button class="window-close" onclick="closeAllWindows()">✕</button>
+  <!-- Compact Glass App Window -->
+  <div id="win-backdrop" class="win-backdrop hidden">
+    <div class="glass-modal">
+      <div class="modal-top">
+        <span id="modal-title">Launcher</span>
+        <button class="modal-x" onclick="closeLauncher()">✕</button>
       </div>
-      <div class="window-body" id="window-body"></div>
+      <div id="modal-content" class="modal-body"></div>
     </div>
   </div>
 
   <script src="script.js"></script>
 </body>
-</html>
+</html
