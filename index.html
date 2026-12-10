@@ -3,67 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XANDAND</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <title>XANDAND // OS HUD</title>
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
-<body class="bg-rain">
-  <!-- Japanese Matrix Boot Screen -->
-  <div id="intro-overlay">
-    <canvas id="matrix-canvas"></canvas>
-    <div class="intro-box">
-      <div class="jp-tag">システム起動 // XANDAND OS</div>
-      <div class="typed-brand" id="typed-brand"></div><br>
-      <button class="enter-btn" onclick="hideIntro()">ENTER DESKTOP ➔</button>
+<body>
+  <canvas id="scenery"></canvas>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>XANDAND</span>
     </div>
-  </div>
-
-  <!-- Live Scenery Wallpaper Canvas (Rain or Driving Car) -->
-  <canvas id="scenery-canvas"></canvas>
-
-  <!-- Minimal Top HUD Bar -->
-  <header class="top-hud">
-    <div class="hud-logo">XANDAND</div>
-    <div class="bg-switcher">
-      <button class="bg-btn active" onclick="setScenery('rain', this)">🌧️ Rainy Night</button>
-      <button class="bg-btn" onclick="setScenery('car', this)">🏎️ Midnight Drive</button>
+    <div class="hud-controls">
+      <button class="pill-btn active" id="btn-rain" onclick="setScenery('rain', this)">Rainy Night</button>
+      <button class="pill-btn" id="btn-drive" onclick="setScenery('drive', this)">Midnight Drive</button>
     </div>
   </header>
 
-  <!-- Clean Rainmeter Desktop Centerpiece -->
-  <main class="desktop-center">
-    <div class="rm-day" id="rm-day">T H U R S D A Y</div>
-    <div class="rm-clock" id="rm-clock">03:15 AM</div>
-    <div class="rm-date" id="rm-date">DECEMBER 10, 2026</div>
+  <main class="hud-center">
+    <div id="rm-day">T H U R S D A Y</div>
+    <div id="rm-clock">05:20 PM</div>
+    <div id="rm-date">DECEMBER 10, 2026</div>
 
-    <form id="web-search" class="glass-bar">
-      <button type="button" class="eng-btn" id="eng-btn" onclick="nextEngine()">Google</button>
-      <input type="text" id="web-input" placeholder="Search the web or enter URL..." autocomplete="off" />
+    <form class="search-box" id="web-search">
+      <button type="button" id="eng-btn" onclick="nextEngine()">Google</button>
+      <input type="text" id="web-input" placeholder="Search the web or enter a URL..." autocomplete="off" />
       <button type="submit" class="go-btn">GO</button>
     </form>
   </main>
 
-  <!-- Compact iPad-Style Bottom Glass Dock -->
-  <nav class="mini-dock">
-    <button class="dock-app" onclick="openLauncher('xbox')" title="Xbox Cloud">🎮<span>Xbox</span></button>
-    <button class="dock-app" onclick="openLauncher('ps4')" title="PS4 Remote">🕹️<span>PS4</span></button>
-    <button class="dock-app" onclick="openLauncher('roblox')" title="Roblox">🟥<span>Roblox</span></button>
-    <button class="dock-app" onclick="openLauncher('snake')" title="Playable Arcade">🐍<span>Arcade</span></button>
-    <button class="dock-app" onclick="cloakPage()" title="about:blank Cloak">🥷<span>Cloak</span></button>
-  </nav>
+  <footer class="dock-wrap">
+    <nav class="dock" id="main-dock"></nav>
+  </footer>
 
-  <!-- Compact Glass App Window -->
-  <div id="win-backdrop" class="win-backdrop hidden">
-    <div class="glass-modal">
-      <div class="modal-top">
-        <span id="modal-title">Launcher</span>
-        <button class="modal-x" onclick="closeLauncher()">✕</button>
+  <div class="backdrop hidden" id="win-backdrop" onclick="if(event.target===this) closeLauncher()">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title" id="modal-title">LAUNCHER</span>
+        <button class="close-btn" onclick="closeLauncher()">X</button>
       </div>
-      <div id="modal-content" class="modal-body"></div>
+      <div class="modal-body" id="modal-content"></div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
-</html
+</html>
