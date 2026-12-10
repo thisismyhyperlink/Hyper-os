@@ -157,13 +157,11 @@ function updateTime() {
 }
 setInterval(updateTime, 1000);
 updateTime();
-
-// 4. Working Search Bar
 const engines = [
-  { name: 'Google', url: 'https://google.com' },
-  { name: 'DuckDuckGo', url: 'https://duckduckgo.com' },
-  { name: 'Bing', url: 'https://bing.com' },
-  { name: 'Brave', url: 'https://brave.com' }
+  { name: 'Google', url: 'https://google.com' + '/search?q=' },
+  { name: 'DuckDuckGo', url: 'https://duckduckgo.com' + '/?q=' },
+  { name: 'Bing', url: 'https://bing.com' + '/search?q=' },
+  { name: 'Brave', url: 'https://brave.com' + '/search?q=' }
 ];
 let engIndex = 0;
 
