@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYPER-OS // EVO v9.4</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="wp-cyber">
+  <!-- Live Animated Background Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Top Desktop HUD Header -->
+  <header class="top-hud">
+    <div class="day-banner" id="day-banner">T H U R S D A Y</div>
+    <div class="status-pill">
+      <span class="dot"></span>
+      <span id="node-ping">0.3ms // TOKYO-X9 QUANTUM TUNNEL</span>
+    </div>
+  </header>
+
+  <!-- Main Desktop Workspace -->
+  <main class="workspace">
+    <!-- Left Sidebar Widgets -->
+    <aside class="left-sidebar">
+      <div class="glass-card clock-widget">
+        <div class="clock-time" id="live-clock">01:20 AM</div>
+        <div class="clock-sub">AES-4096-EVO DIRECT LINK</div>
+      </div>
+
+      <div class="glass-card calendar-widget">
+        <div class="cal-header">
+          <span id="cal-month">DECEMBER 2026</span>
+          <span class="badge">EVO</span>
+        </div>
+        <div class="cal-day-big" id="cal-date">10</div>
+        <div class="cal-desc">Hardware Acceleration: ON</div>
+      </div>
+
+      <div class="glass-card stats-widget">
+        <div class="stat-row"><span>Engine:</span><strong id="active-engine-label">Google</strong></div>
+        <div class="stat-row"><span>Platform:</span><strong>Desktop / Laptop</strong></div>
+        <div class="stat-row"><span>FPS:</span><strong>240 UNLOCKED</strong></div>
+      </div>
+    </aside>
+
+    <!-- Center Hub -->
+    <section class="center-hub">
+      <!-- TAB 1: HOME & CONSOLE LAUNCHER -->
+      <div id="tab-home" class="tab-view active">
+        <form id="search-form" class="search-container glass-card">
+          <span class="search-icon">⚡</span>
+          <input type="text" id="proxy-search" placeholder="Search with Google or enter any URL (e.g. youtube.com)..." autocomplete="off" />
+          <button type="submit" id="search-btn">LAUNCH</button>
+        </form>
+
+        <h2 class="section-title">CLOUD CONSOLE HUB</h2>
+
+        <div class="app-grid">
+          <!-- Xbox App -->
+          <div class="console-card xbox-card" onclick="openConsole('xbox')">
+            <div class="console-icon">🎮</div>
+            <div class="console-info">
+              <h3>Xbox Cloud</h3>
+              <p>GTA V • Call of Duty • NBA 2K24</p>
+            </div>
+            <span class="tag">DIRECT STREAM</span>
+          </div>
+
+          <!-- PS4 App -->
+          <div class="console-card ps4-card" onclick="openConsole('ps4')">
+            <div class="console-icon">🕹️</div>
+            <div class="console-info">
+              <h3>PS4 Remote</h3>
+              <p>God of War Ragnarök • Fortnite</p>
+            </div>
+            <span class="tag">60FPS HDR</span>
+          </div>
+
+          <!-- Roblox App -->
+          <div class="console-card roblox-card" onclick="openConsole('roblox')">
+            <div class="console-icon">🟥</div>
+            <div class="console-info">
+              <h3>Roblox EVO</h3>
+              <p>Blox Fruits • Da Hood • Brookhaven</p>
+            </div>
+            <span class="tag">WEB CLIENT</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Game Drawer -->
+        <div id="game-drawer" class="glass-card hidden">
+          <div class="drawer-header">
+            <h3 id="drawer-title">Select Game</h3>
+            <button class="close-btn" onclick="closeDrawer()">✕</button>
+          </div>
+          <div id="drawer-games" class="drawer-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SETTINGS (Animated Wallpapers + Search Engine) -->
+      <div id="tab-settings" class="tab-view hidden">
+        <div class="glass-card settings-panel">
+          <h2>⚙️ HYPER-OS SYSTEM SETTINGS</h2>
+
+          <div class="setting-group">
+            <label>1. Live Animated Wallpaper</label>
+            <div class="wp-options">
+              <button class="wp-btn active" onclick="setWallpaper('wp-cyber', 'cyber', this)">Cyber Mech Matrix</button>
+              <button class="wp-btn" onclick="setWallpaper('wp-autumn', 'autumn', this)">Autumn Breeze</button>
+              <button class="wp-btn" onclick="setWallpaper('wp-darkwave', 'darkwave', this)">Obsidian Wave</button>
+              <button class="wp-btn" onclick="setWallpaper('wp-crimson', 'crimson', this)">Crimson Ghoul</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>2. Default Search Engine</label>
+            <select id="engine-select" onchange="changeEngine()">
+              <option value="Google">Google</option>
+              <option value="DuckDuckGo">DuckDuckGo</option>
+              <option value="Bing">Bing</option>
+              <option value="Brave">Brave Search</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Floating Desktop Glass Dock -->
+  <nav class="glass-dock">
+    <button class="dock-item active" id="dock-home" onclick="switchTab('home')" title="Home & Games">🏠</button>
+    <button class="dock-item" id="dock-settings" onclick="switchTab('settings')" title="Settings">⚙️</button>
+    <button class="dock-item" onclick="openConsole('xbox')" title="Xbox Cloud">🎮</button>
+    <button class="dock-item" onclick="openConsole('ps4')" title="PS4 Remote">🕹️</button>
+    <button class="dock-item" onclick="openConsole('roblox')" title="Roblox">🟥</button>
+    <button class="dock-item" onclick="cloakTab()" title="Disguise Tab as Google Docs">🥷</button>
+  </nav>
+
+  <!-- Brief AAA Connection Overlay before redirecting to the real URL -->
+  <div id="connect-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-box">
+      <h3 id="modal-heading">ROUTING THROUGH QUANTUM NODE...</h3>
+      <p id="modal-sub">Establishing direct handshake...</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
