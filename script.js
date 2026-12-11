@@ -264,51 +264,242 @@ const APPS = {
       body.appendChild(card);
     }
   },
-  snake: {
-    title: 'Cyber Snake',
+   snake: {
+    title: 'NOVA // ARCADE',
     build: function(body) {
-      const wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;';
-      const sc = document.createElement('div');
-      sc.style.cssText = 'font-size:13px;font-weight:700;';
-      sc.textContent = 'Score: 0 (Use Arrow Keys)';
-      const cv = document.createElement('canvas');
-      cv.width = 280; cv.height = 280;
-      cv.style.cssText = 'background:#050608;border:1px solid rgba(255,255,255,0.25);border-radius:12px;';
-      wrap.append(sc, cv);
-      body.appendChild(wrap);
+      let activeCleanup = null;
+      const cleanup = () => { if (activeCleanup) { activeCleanup(); activeCleanup = null; } };
 
-      const c = cv.getContext('2d');
-      let snake = [{ x: 140, y: 140 }], dir = 'RIGHT', food = { x: 60, y: 60 }, score = 0;
-      const onKey = function(e) {
-        if (e.key === 'ArrowLeft' && dir !== 'RIGHT') dir = 'LEFT';
-        if (e.key === 'ArrowUp' && dir !== 'DOWN') dir = 'UP';
-        if (e.key === 'ArrowRight' && dir !== 'LEFT') dir = 'RIGHT';
-        if (e.key === 'ArrowDown' && dir !== 'UP') dir = 'DOWN';
-      };
-      document.addEventListener('keydown', onKey);
-      const timer = setInterval(function() {
-        if (!document.body.contains(cv)) { clearInterval(timer); document.removeEventListener('keydown', onKey); return; }
-        c.fillStyle = '#050608'; c.fillRect(0, 0, 280, 280);
-        c.fillStyle = '#ffffff'; c.fillRect(food.x, food.y, 14, 14);
-        snake.forEach(function(s, i) { c.fillStyle = i === 0 ? '#ffffff' : 'rgba(255,255,255,0.55)'; c.fillRect(s.x, s.y, 13, 13); });
-        let nx = snake[0].x + (dir === 'RIGHT' ? 14 : dir === 'LEFT' ? -14 : 0);
-        let ny = snake[0].y + (dir === 'DOWN' ? 14 : dir === 'UP' ? -14 : 0);
-        if (nx < 0 || ny < 0 || nx >= 280 || ny >= 280 || snake.some(function(s) { return s.x === nx && s.y === ny; })) {
-          snake = [{ x: 140, y: 140 }]; dir = 'RIGHT'; score = 0; sc.textContent = 'Score: 0 (Use Arrow Keys)'; return;
-        }
-        snake.unshift({ x: nx, y: ny });
-        if (nx === food.x && ny === food.y) {
-          score += 10; sc.textContent = 'Score: ' + score;
-          food = { x: Math.floor(Math.random() * 20) * 14, y: Math.floor(Math.random() * 20) * 14 };
-        } else {
-          snake.pop();
-        }
-      }, 115);
-    }
-  }
+      const root = document.createElement('div');
+      root.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;color:#fff;font-family:inherit;';
+
+      const tabs = document.createElement('div');
+      tabs.style.cssText = 'display:flex;gap:8px;width:100%;justify-content:center;';
+      const stage = document.createElement('div');
+      stage.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;';
+
+      const games = [
+        { id: 'snake', label: 'Cyber Snake' },
+        { id: '2048', label: '2048' },
+        { id: 'breakout', label: 'Breakout' }
+      ];
+
+      function switchGame(id) {
+        cleanup();
+        stage.innerHTML = '';
+        Array.from(tabs.children).forEach(b => {
+          const active = b.dataset.g === id;
+          b.style.background = active ? '#ffffff' : 'rgba(255,255,255,0.1)';
+          b.style.color = active ? '#0b0d12' : '#ffffff';
+        });
+        if (id === 'snake') startSnake();
+        if (id === '2048') start2048();
+        if (id === 'breakout') startBreakout();
+      }
+
+      games.forEach(g => {
+        const btn = document.createElement('button');
+        btn.dataset.g = g.id;
+        btn.textContent = g.label;
+        btn.style.cssText = 'padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);font-weight:600;font-size:12px;cursor:pointer;transition:0.2s;';
+        btn.addEventListener('click', () => switchGame(g.id));
+        tabs.appendChild(btn);
+      });
+
+      root.append(tabs, stage);
+      body.appendChild(root);
+
+      // --- GAME 1: CYBER SNAKE (Touch D-Pad + Swipe + Keys) ---
+      function startSnake() {
+        const info = document.createElement('div');
+        info.style.cssText = 'font-size:13px;opacity:0.85;';
+        info.textContent = 'Score: 0 (Swipe or use D-Pad)';
+        const canvas = document.createElement('canvas');
+        canvas.width = 252; canvas.height = 252;
+        canvas.style.cssText = 'background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.2);border-radius:12px;touch-action:none;';
+        const ctx = canvas.getContext('2d');
+
+        let snake = [{ x: 126, y: 126 }], dir = 'RIGHT', nextDir = 'RIGHT', score = 0;
+        let food = { x: Math.floor(Math.random() * 18) * 14, y: Math.floor(Math.random() * 18) * 14 };
+
+        const setDir = (d) => {
+          if (d === 'UP' && dir !== 'DOWN') nextDir = 'UP';
+          if (d === 'DOWN' && dir !== 'UP') nextDir = 'DOWN';
+          if (d === 'LEFT' && dir !== 'RIGHT') nextDir = 'LEFT';
+          if (d === 'RIGHT' && dir !== 'LEFT') nextDir = 'RIGHT';
+        };
+
+        const pad = document.createElement('div');
+        pad.style.cssText = 'display:grid;grid-template-columns:repeat(3,44px);gap:4px;margin-top:2px;';
+        const mkBtn = (txt, d) => {
+          const b = document.createElement('button');
+          b.textContent = txt;
+          b.style.cssText = 'height:36px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#fff;font-size:14px;cursor:pointer;';
+          b.addEventListener('pointerdown', (e) => { e.preventDefault(); setDir(d); });
+          return b;
+        };
+        pad.append(document.createElement('div'), mkBtn('▲', 'UP'), document.createElement('div'), mkBtn('◀', 'LEFT'), mkBtn('▼', 'DOWN'), mkBtn('▶', 'RIGHT'));
+
+        const onKey = (e) => {
+          if (e.key === 'ArrowUp' || e.key === 'w') setDir('UP');
+          if (e.key === 'ArrowDown' || e.key === 's') setDir('DOWN');
+          if (e.key === 'ArrowLeft' || e.key === 'a') setDir('LEFT');
+          if (e.key === 'ArrowRight' || e.key === 'd') setDir('RIGHT');
+        };
+        window.addEventListener('keydown', onKey);
+
+        const loop = setInterval(() => {
+          if (!document.body.contains(canvas)) { cleanup(); return; }
+          dir = nextDir;
+          const head = { ...snake[0] };
+          if (dir === 'UP') head.y -= 14;
+          if (dir === 'DOWN') head.y += 14;
+          if (dir === 'LEFT') head.x -= 14;
+          if (dir === 'RIGHT') head.x += 14;
+
+          if (head.x < 0 || head.y < 0 || head.x >= 252 || head.y >= 252 || snake.some(s => s.x === head.x && s.y === head.y)) {
+            snake = [{ x: 126, y: 126 }]; dir = 'RIGHT'; nextDir = 'RIGHT'; score = 0;
+            info.textContent = 'Game Over! Score: 0';
+            return;
+          }
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            score += 10; info.textContent = 'Score: ' + score;
+            food = { x: Math.floor(Math.random() * 18) * 14, y: Math.floor(Math.random() * 18) * 14 };
+          } else {
+            snake.pop();
+          }
+
+          ctx.clearRect(0, 0, 252, 252);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(food.x + 1, food.y + 1, 12, 12);
+          snake.forEach((s, idx) => {
+            ctx.fillStyle = idx === 0 ? '#ffffff' : 'rgba(255,255,255,0.65)';
+            ctx.fillRect(s.x + 1, s.y + 1, 12, 12);
+          });
+        }, 125);
+
+        stage.append(info, canvas, pad);
+        activeCleanup = () => { clearInterval(loop); window.removeEventListener('keydown', onKey); };
+      }
+
+      // --- GAME 2: 2048 (Touch Swipe + Keys) ---
+      function start2048() {
+        let grid = Array(16).fill(0), score = 0, sx = 0, sy = 0;
+        const info = document.createElement('div');
+        info.style.cssText = 'font-size:13px;opacity:0.85;';
+        const board = document.createElement('div');
+        board.style.cssText = 'display:grid;grid-template-columns:repeat(4,56px);gap:6px;padding:8px;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.2);border-radius:12px;touch-action:none;';
+
+        const addTile = () => {
+          const empty = grid.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1);
+          if (empty.length) grid[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+        };
+        const render = () => {
+          info.textContent = '2048 Score: ' + score + ' (Swipe board)';
+          board.innerHTML = '';
+          grid.forEach(v => {
+            const cell = document.createElement('div');
+            cell.textContent = v || '';
+            cell.style.cssText = `width:56px;height:56px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${v >= 100 ? 16 : 20}px;background:${v ? 'rgba(255,255,255,' + Math.min(0.15 + Math.log2(v) * 0.08, 0.9) + ')' : 'rgba(255,255,255,0.06)'};color:${v >= 64 ? '#0b0d12' : '#ffffff'};`;
+            board.appendChild(cell);
+          });
+        };
+        const slide = (row) => {
+          let arr = row.filter(v => v);
+          for (let i = 0; i < arr.length - 1; i++) {
+            if (arr[i] === arr[i + 1]) { arr[i] *= 2; score += arr[i]; arr.splice(i + 1, 1); }
+          }
+          while (arr.length < 4) arr.push(0);
+          return arr;
+        };
+        const move = (dir) => {
+          const prev = grid.join(',');
+          for (let i = 0; i < 4; i++) {
+            let line = [];
+            for (let j = 0; j < 4; j++) {
+              const idx = dir === 'L' ? i * 4 + j : dir === 'R' ? i * 4 + (3 - j) : dir === 'U' ? j * 4 + i : (3 - j) * 4 + i;
+              line.push(grid[idx]);
+            }
+            line = slide(line);
+            for (let j = 0; j < 4; j++) {
+              const idx = dir === 'L' ? i * 4 + j : dir === 'R' ? i * 4 + (3 - j) : dir === 'U' ? j * 4 + i : (3 - j) * 4 + i;
+              grid[idx] = line[j];
+            }
+          }
+          if (grid.join(',') !== prev) { addTile(); render(); }
+        };
+
+        board.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+        board.addEventListener('pointerup', (e) => {
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+          if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'R' : 'L');
+          else move(dy > 0 ? 'D' : 'U');
+        });
+        const onKey = (e) => {
+          if (e.key === 'ArrowLeft') move('L');
+          if (e.key === 'ArrowRight') move('R');
+          if (e.key === 'ArrowUp') move('U');
+          if (e.key === 'ArrowDown') move('D');
+        };
+        window.addEventListener('keydown', onKey);
+
+        addTile(); addTile(); render();
+        stage.append(info, board);
+        activeCleanup = () => window.removeEventListener('keydown', onKey);
+      }
+
+      // --- GAME 3: NEON BREAKOUT (Drag Touch + Mouse) ---
+      function startBreakout() {
+        const info = document.createElement('div');
+        info.style.cssText = 'font-size:13px;opacity:0.85;';
+        info.textContent = 'Drag finger to move paddle';
+        const canvas = document.createElement('canvas');
+        canvas.width = 260; canvas.height = 260;
+        canvas.style.cssText = 'background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.2);border-radius:12px;touch-action:none;';
+        const ctx = canvas.getContext('2d');
+
+        let px = 100, bx = 130, by = 180, vx = 2.4, vy = -2.4, score = 0;
+        const bricks = [];
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) bricks.push({ x: 12 + c * 48, y: 24 + r * 20, alive: true });
+
+        const movePaddle = (clientX) => {
+          const rect = canvas.getBoundingClientRect();
+          px = Math.max(0, Math.min(200, clientX - rect.left - 30));
+        };
+        canvas.addEventListener('pointermove', (e) => movePaddle(e.clientX));
+        canvas.addEventListener('pointerdown', (e) => movePaddle(e.clientX));
+
+        const loop = setInterval(() => {
+          if (!document.body.contains(canvas)) { cleanup(); return; }
+          bx += vx; by += vy;
+          if (bx < 6 || bx > 254) vx = -vx;
+if (by < 6) vy = -vy;
+if (by > 236 && bx > px && bx < px + 60) { vy = -Math.abs(vy); }
+if (by > 260) { bx = 130; by = 180; vy = -2.4; score = 0; bricks.forEach(b => b.alive = true); info.textContent = 'Missed! Score reset to 0'; }
+bricks.forEach(b => {
+if (b.alive && bx > b.x && bx < b.x + 42 && by > b.y && by < b.y + 14) {
+b.alive = false; vy = -vy; score += 10; info.textContent = 'Breakout Score: ' + score;
+}
+});
+ctx.clearRect(0, 0, 260, 260);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(px, 242, 60, 8);
+ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fillStyle = '#38bdf8'; ctx.fill();
+bricks.forEach(b => {
+if (!b.alive) return;
+ctx.fillStyle = 'rgba(255,255,255,0.8)';
+ctx.fillRect(b.x, b.y, 42, 12);
+});
+}, 16);
+stage.append(info, canvas);
+activeCleanup = () => clearInterval(loop);
+}
+switchGame('snake');
+}
+}
 };
-
 function openApp(id) {
   const app = APPS[id];
   if (!app) return;
