@@ -223,7 +223,7 @@ const APPS = {
       btn.className = 'action-btn';
       btn.textContent = 'Go';
       const go = function() {
-        if (inp.value.trim()) window.open('https://google.com' + encodeURIComponent(inp.value.trim()), '_blank', 'noopener');
+      if (inp.value.trim()) window.open('https://google.com/search?q=' + encodeURIComponent(inp.value.trim()), '_blank', 'noopener');
       };
       btn.addEventListener('click', go);
       inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') go(); });
