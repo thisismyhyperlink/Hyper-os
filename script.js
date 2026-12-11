@@ -1,3 +1,13 @@
+(function setNovaFavicon() {
+  const ns = "http://" + "www.w3.org" + "/2000/svg";
+  const svg = `<svg xmlns="${ns}" viewBox="0 0 200 200"><rect width="200" height="200" rx="44" fill="#0b0d12"/><polygon points="100,22 82,82 118,82" fill="#ffffff"/><polygon points="178,100 118,82 118,118" fill="#ffffff"/><polygon points="100,178 118,118 82,118" fill="#ffffff"/><polygon points="22,100 82,118 82,82" fill="#ffffff"/></svg>`;
+  const link = document.createElement("link");
+  link.rel = "icon";
+  link.type = "image/svg+xml";
+  link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+  document.head.appendChild(link);
+})();
+
 // === 1. STARTUP TYPING + WINDOWS -> 4-TRIANGLE STAR ANIMATION ===
 const bootTerminal = document.getElementById('boot-terminal');
 const bootLogo = document.getElementById('boot-logo');
