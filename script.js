@@ -1,14 +1,36 @@
-(function setNovaFavicon() {
-  const ns = "http://" + "www.w3.org" + "/2000/svg";
-  const svg = `<svg xmlns="${ns}" viewBox="0 0 200 200"><rect width="200" height="200" rx="44" fill="#0b0d12"/><polygon points="100,22 82,82 118,82" fill="#ffffff"/><polygon points="178,100 118,82 118,118" fill="#ffffff"/><polygon points="100,178 118,118 82,118" fill="#ffffff"/><polygon points="22,100 82,118 82,82" fill="#ffffff"/></svg>`;
-  const link = document.createElement("link");
-  link.rel = "icon";
-  link.type = "image/svg+xml";
-  link.href = "data:image/svg+xml," + encodeURIComponent(svg);
-  document.head.appendChild(link);
-})();
+(function setNovaPngFavicon() {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext("2d");
 
-// === 1. STARTUP TYPING + WINDOWS -> 4-TRIANGLE STAR ANIMATION ===
+  ctx.fillStyle = "#0b0d12";
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 64, 64, 14);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  const tris = [
+    [[32, 7], [26, 26], [38, 26]],
+    [[57, 32], [38, 26], [38, 38]],
+    [[32, 57], [38, 38], [26, 38]],
+    [[7, 32], [26, 38], [26, 26]]
+  ];
+  tris.forEach(t => {
+    ctx.beginPath();
+    ctx.moveTo(t[0][0], t[0][1]);
+    ctx.lineTo(t[1][0], t[1][1]);
+    ctx.lineTo(t[2][0], t[2][1]);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  const link = document.querySelector("link[rel*='icon']") || document.createElement("link");
+  link.rel = "icon";
+  link.type = "image/png";
+  link.href = c.toDataURL("image/png");
+  document.head.appendChild(link);
+})();// === 1. STARTUP TYPING + WINDOWS -> 4-TRIANGLE STAR ANIMATION ===
 const bootTerminal = document.getElementById('boot-terminal');
 const bootLogo = document.getElementById('boot-logo');
 const bootTitle = document.getElementById('boot-title');
