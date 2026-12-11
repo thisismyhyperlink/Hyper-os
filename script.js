@@ -265,346 +265,101 @@ const APPS = {
     }
   },
   snake: {
-    title: 'NOVA // ARCADE',
+    title: 'NOVA // GAMES',
     build: function(body) {
-      body.style.cssText = 'display:flex;flex-direction:column;align-items:center;padding:12px 14px 16px;gap:10px;overflow-y:auto;';
-      let activeCleanup = null;
-      const cleanup = () => { if (activeCleanup) { activeCleanup(); activeCleanup = null; } };
+      const win = body.closest('.app-window');
+      if (win) {
+        win.style.width = 'min(94vw, 820px)';
+        win.style.left = 'calc(50% - min(47vw, 410px))';
+        win.style.top = '64px';
+      }
+      body.style.cssText = 'display:flex;flex-direction:column;padding:14px;gap:12px;height:min(76vh, 540px);overflow:hidden;';
 
-      const tabs = document.createElement('div');
-      tabs.style.cssText = 'display:flex;gap:8px;width:100%;justify-content:center;flex-wrap:wrap;z-index:2;';
-      const stage = document.createElement('div');
-      stage.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;';
-
+      const gh = '.github' + '.io/';
       const games = [
-        { id: 'racer', label: '3D Cyber Racer' },
-        { id: 'fps', label: '3D Raycaster FPS' },
-        { id: 'pulse', label: 'Geometry Pulse' }
+        { name: 'HexGL 3D', tag: '3D RACING', bg: 'linear-gradient(135deg,#0284c7,#38bdf8)', icon: '🚀', url: 'https://bkcore' + gh + 'HexGL/' },
+        { name: 'Astray 3D', tag: '3D WEBGL', bg: 'linear-gradient(135deg,#7c3aed,#c084fc)', icon: '🔮', url: 'https://wwwtyro' + gh + 'Astray/' },
+        { name: 'Hextris', tag: 'ARCADE', bg: 'linear-gradient(135deg,#e11d48,#fb7185)', icon: '⬡', url: 'https://hextris' + gh },
+        { name: 'Clumsy Bird', tag: 'ACTION', bg: 'linear-gradient(135deg,#059669,#34d399)', icon: '⚡', url: 'https://ellisonleao' + gh + 'clumsy-bird/' },
+        { name: '2048 Neon', tag: 'PUZZLE', bg: 'linear-gradient(135deg,#d97706,#fbbf24)', icon: '🔢', url: 'https://play2048.co' },
+        { name: 'Tetris JS', tag: 'CLASSIC', bg: 'linear-gradient(135deg,#2563eb,#60a5fa)', icon: '🧱', url: 'https://jakesgordon' + gh + 'javascript-tetris/' }
       ];
+      const topBar = document.createElement('div');
+      topBar.style.cssText = 'display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;';
 
-      function switchGame(id) {
-        cleanup();
-        stage.innerHTML = '';
-        Array.from(tabs.children).forEach(b => {
-          const active = b.dataset.g === id;
-          b.style.background = active ? '#ffffff' : 'rgba(255,255,255,0.12)';
-          b.style.color = active ? '#0b0d12' : '#ffffff';
-        });
-        if (id === 'racer') startRacer();
-        if (id === 'fps') startFPS();
-        if (id === 'pulse') startPulse();
+      const search = document.createElement('input');
+      search.placeholder = 'Search NOVA // GAMES...';
+      search.style.cssText = 'flex:1;min-width:180px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-size:13px;outline:none;';
+
+      const backBtn = document.createElement('button');
+      backBtn.textContent = '← All Games';
+      backBtn.style.cssText = 'display:none;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#fff;font-weight:700;font-size:12px;cursor:pointer;';
+
+      const fsBtn = document.createElement('button');
+      fsBtn.textContent = '⛶ Fullscreen';
+      fsBtn.style.cssText = 'display:none;padding:7px 14px;border-radius:999px;border:1px solid rgba(56,189,248,0.5);background:rgba(56,189,248,0.18);color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;';
+
+      topBar.append(search, backBtn, fsBtn);
+
+      const grid = document.createElement('div');
+      grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;overflow-y:auto;padding-right:4px;flex:1;';
+
+      const frame = document.createElement('iframe');
+      frame.style.cssText = 'display:none;width:100%;flex:1;border:1px solid rgba(255,255,255,0.2);border-radius:14px;background:#07090e;';
+      frame.allow = 'fullscreen; autoplay; gamepad';
+
+      function openTile(g) {
+        grid.style.display = 'none';
+        search.style.display = 'none';
+        backBtn.style.display = 'inline-block';
+        fsBtn.style.display = 'inline-block';
+        frame.style.display = 'block';
+        frame.src = g.url;
       }
 
-      games.forEach(g => {
-        const btn = document.createElement('button');
-        btn.dataset.g = g.id;
-        btn.textContent = g.label;
-        btn.style.cssText = 'padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);font-weight:700;font-size:12px;cursor:pointer;transition:0.2s;';
-        btn.addEventListener('click', () => switchGame(g.id));
-        tabs.appendChild(btn);
+      backBtn.addEventListener('click', () => {
+        frame.src = 'about:blank';
+        frame.style.display = 'none';
+        backBtn.style.display = 'none';
+        fsBtn.style.display = 'none';
+        grid.style.display = 'grid';
+        search.style.display = 'block';
       });
 
-      body.append(tabs, stage);
+      fsBtn.addEventListener('click', () => {
+        if (frame.requestFullscreen) frame.requestFullscreen();
+        else if (frame.webkitRequestFullscreen) frame.webkitRequestFullscreen();
+      });
 
-      // --- GAME 1: 3D CYBER RACER ---
-      function startRacer() {
-        const info = document.createElement('div');
-        info.style.cssText = 'font-size:12px;font-weight:600;color:#38bdf8;';
-        const canvas = document.createElement('canvas');
-        canvas.width = 320; canvas.height = 210;
-        canvas.style.cssText = 'background:#07090e;border:1px solid rgba(255,255,255,0.25);border-radius:12px;touch-action:none;';
-        const ctx = canvas.getContext('2d');
+      function renderTiles(filter = '') {
+        grid.innerHTML = '';
+        games.filter(g => g.name.toLowerCase().includes(filter.toLowerCase())).forEach(g => {
+          const card = document.createElement('div');
+          card.style.cssText = 'display:flex;flex-direction:column;justify-content:space-between;height:135px;padding:14px;border-radius:16px;background:' + g.bg + ';cursor:pointer;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,0.35);transition:transform 0.15s;';
+          card.addEventListener('pointerenter', () => card.style.transform = 'scale(1.03)');
+          card.addEventListener('pointerleave', () => card.style.transform = 'scale(1)');
+          card.addEventListener('click', () => openTile(g));
 
-        let px = 0, speed = 5, score = 0, stripe = 0, leftHeld = false, rightHeld = false;
-        let cars = [{ lane: -0.55, z: 1 }, { lane: 0.55, z: 0.55 }];
+          const badge = document.createElement('span');
+          badge.textContent = g.tag;
+          badge.style.cssText = 'align-self:flex-start;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,0.35);color:#fff;font-size:10px;font-weight:800;letter-spacing:0.5px;';
 
-        const controls = document.createElement('div');
-        controls.style.cssText = 'display:flex;gap:14px;width:100%;justify-content:center;';
-        const mkHold = (txt, setFn) => {
-          const b = document.createElement('button');
-          b.textContent = txt;
-          b.style.cssText = 'padding:8px 26px;border-radius:10px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.12);color:#fff;font-weight:700;font-size:14px;cursor:pointer;user-select:none;';
-          b.addEventListener('pointerdown', (e) => { e.preventDefault(); setFn(true); });
-          b.addEventListener('pointerup', () => setFn(false));
-          b.addEventListener('pointerleave', () => setFn(false));
-          return b;
-        };
-        controls.append(mkHold('◀ STEER', v => leftHeld = v), mkHold('STEER ▶', v => rightHeld = v));
+          const icon = document.createElement('div');
+          icon.textContent = g.icon;
+          icon.style.cssText = 'font-size:34px;align-self:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3));';
 
-        const onKey = (e, down) => {
-          if (e.key === 'ArrowLeft' || e.key === 'a') leftHeld = down;
-          if (e.key === 'ArrowRight' || e.key === 'd') rightHeld = down;
-        };
-        const kd = e => onKey(e, true), ku = e => onKey(e, false);
-        window.addEventListener('keydown', kd);
-        window.addEventListener('keyup', ku);
+          const title = document.createElement('div');
+          title.textContent = g.name;
+          title.style.cssText = 'font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,0.4);';
 
-        const loop = setInterval(() => {
-          if (!document.body.contains(canvas)) { cleanup(); return; }
-          if (leftHeld) px = Math.max(-0.82, px - 0.055);
-          if (rightHeld) px = Math.min(0.82, px + 0.055);
-          score += 1;
-          speed = Math.min(11, 5 + score * 0.002);
-          stripe = (stripe + speed * 0.03) % 1;
-          info.textContent = `SPEED: ${Math.floor(speed * 24)} MPH  |  DIST: ${score}m`;
-
-          ctx.fillStyle = '#07090e';
-          ctx.fillRect(0, 0, 320, 210);
-          // Horizon glow
-          const grad = ctx.createLinearGradient(0, 50, 0, 105);
-          grad.addColorStop(0, 'rgba(56,189,248,0)');
-          grad.addColorStop(1, 'rgba(56,189,248,0.35)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 50, 320, 55);
-
-          // 3D Road trapezoid
-          ctx.fillStyle = '#111622';
-          ctx.beginPath();
-          ctx.moveTo(135, 100); ctx.lineTo(185, 100);
-          ctx.lineTo(310, 210); ctx.lineTo(10, 210);
-          ctx.closePath(); ctx.fill();
-
-          // Neon road edges
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(135, 100); ctx.lineTo(10, 210); ctx.moveTo(185, 100); ctx.lineTo(310, 210); ctx.stroke();
-
-          // Moving lane dashes
-          for (let i = 0; i < 6; i++) {
-            const t = ((i + stripe) / 6);
-            const y = 100 + Math.pow(t, 1.7) * 110;
-            const h = 3 + t * 10;
-            ctx.fillStyle = 'rgba(255,255,255,0.7)';
-            ctx.fillRect(159, y, 2, h);
-          }
-
-          // Traffic cars
-          cars.forEach(c => {
-            c.z -= speed * 0.0032;
-            if (c.z <= 0.05) {
-              c.z = 1;
-              c.lane = [-0.55, 0, 0.55][Math.floor(Math.random() * 3)];
-            }
-            const p = 1 - c.z;
-            const scale = 0.15 + Math.pow(p, 1.6) * 0.95;
-            const cy = 100 + Math.pow(p, 1.6) * 105;
-            const roadHalfW = 25 + Math.pow(p, 1.6) * 125;
-            const cx = 160 + c.lane * roadHalfW;
-            const w = 44 * scale, h = 24 * scale;
-
-            ctx.fillStyle = '#f43f5e';
-            ctx.fillRect(cx - w / 2, cy - h, w, h);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(cx - w * 0.35, cy - h * 0.85, w * 0.7, h * 0.35);
-
-            if (p > 0.86 && p < 0.98 && Math.abs(c.lane - px) < 0.32) {
-              score = 0; speed = 5; c.z = 1;
-              info.textContent = 'CRASHED! Restarting...';
-            }
-          });
-
-          // Player Cyber Car
-          const playerX = 160 + px * 130;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(playerX - 24, 182, 48, 20);
-          ctx.fillStyle = '#38bdf8';
-          ctx.fillRect(playerX - 18, 174, 36, 10);
-          ctx.fillStyle = '#f43f5e';
-          ctx.fillRect(playerX - 20, 194, 10, 4);
-          ctx.fillRect(playerX + 10, 194, 10, 4);
-        }, 16);
-
-        stage.append(info, canvas, controls);
-        activeCleanup = () => { clearInterval(loop); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); };
+          card.append(badge, icon, title);
+          grid.appendChild(card);
+        });
       }
 
-      // --- GAME 2: 3D RAYCASTER FPS ---
-      function startFPS() {
-        const info = document.createElement('div');
-        info.style.cssText = 'font-size:12px;font-weight:600;color:#38bdf8;';
-        const canvas = document.createElement('canvas');
-        canvas.width = 320; canvas.height = 195;
-        canvas.style.cssText = 'background:#07090e;border:1px solid rgba(255,255,255,0.25);border-radius:12px;touch-action:none;';
-        const ctx = canvas.getContext('2d');
-
-        const map = [,
- ,
- ,
- ,
- ,
- ,
-          [1,1,1,1,1,1,1,1]
-        ];
-        let posX = 3.5, posY = 3.5, angle = 0, flash = 0, hits = 0;
-        let target = { x: 5.5, y: 1.5 };
-        const keys = {};
-
-        const shoot = () => {
-          flash = 6;
-          const dx = target.x - posX, dy = target.y - posY;
-          const dist = Math.hypot(dx, dy);
-          let diff = Math.atan2(dy, dx) - angle;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          if (Math.abs(diff) < 0.25 && dist < 6) {
-            hits++;
-            const spots = [[1.5,1.5],[5.5,1.5],[1.5,5.5],[5.5,5.5],[3.5,1.5]];
-            const pick = spots[Math.floor(Math.random() * spots.length)];
-            target = { x: pick[0], y: pick[1] };
-          }
-        };
-
-        const bar = document.createElement('div');
-        bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center;';
-        const mkCtrl = (txt, k, isFire) => {
-          const b = document.createElement('button');
-          b.textContent = txt;
-          b.style.cssText = `padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.28);background:${isFire ? '#f43f5e' : 'rgba(255,255,255,0.12)'};color:#fff;font-weight:700;font-size:12px;cursor:pointer;user-select:none;`;
-          if (isFire) b.addEventListener('pointerdown', (e) => { e.preventDefault(); shoot(); });
-          else {
-            b.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[k] = true; });
-            b.addEventListener('pointerup', () => keys[k] = false);
-            b.addEventListener('pointerleave', () => keys[k] = false);
-          }
-          return b;
-        };
-        bar.append(mkCtrl('◀ TURN', 'L'), mkCtrl('▲ MOVE', 'F'), mkCtrl('TURN ▶', 'R'), mkCtrl('FIRE', '', true));
-
-        const kd = e => {
-          if (e.key === 'ArrowLeft' || e.key === 'a') keys.L = true;
-          if (e.key === 'ArrowRight' || e.key === 'd') keys.R = true;
-          if (e.key === 'ArrowUp' || e.key === 'w') keys.F = true;
-          if (e.key === ' ') shoot();
-        };
-        const ku = e => {
-          if (e.key === 'ArrowLeft' || e.key === 'a') keys.L = false;
-          if (e.key === 'ArrowRight' || e.key === 'd') keys.R = false;
-          if (e.key === 'ArrowUp' || e.key === 'w') keys.F = false;
-        };
-        window.addEventListener('keydown', kd);
-        window.addEventListener('keyup', ku);
-
-        const loop = setInterval(() => {
-          if (!document.body.contains(canvas)) { cleanup(); return; }
-          if (keys.L) angle -= 0.065;
-          if (keys.R) angle += 0.065;
-
-         if (keys.F) {
-            const nx = posX + Math.cos(angle) * 0.08;
-            const ny = posY + Math.sin(angle) * 0.08;
-            if (map[Math.floor(ny)][Math.floor(nx)] === 0) { posX = nx; posY = ny; }
-          }
-          info.textContent = '3D ARENA  |  DRONES BLASTED: ' + hits;
-
-          ctx.fillStyle = '#090c14'; ctx.fillRect(0, 0, 320, 97);
-          ctx.fillStyle = '#141926'; ctx.fillRect(0, 97, 320, 98);
-
-          const rays = 80, fov = 1.05;
-          for (let i = 0; i < rays; i++) {
-            const ra = angle - fov / 2 + (i / rays) * fov;
-            let dist = 0, hit = false;
-            const cos = Math.cos(ra), sin = Math.sin(ra);
-            while (!hit && dist < 8) {
-              dist += 0.05;
-              const tx = Math.floor(posX + cos * dist), ty = Math.floor(posY + sin * dist);
-              if (map[ty] && map[ty][tx] === 1) hit = true;
-            }
-            const corr = dist * Math.cos(ra - angle);
-            const h = Math.min(195, 165 / Math.max(0.2, corr));
-            const shade = Math.max(35, Math.floor(230 - corr * 28));
-            ctx.fillStyle = 'rgb(' + Math.floor(shade * 0.3) + ',' + Math.floor(shade * 0.75) + ',' + shade + ')';
-            ctx.fillRect(i * 4, 97 - h / 2, 4, h);
-          }
-
-          const dx = target.x - posX, dy = target.y - posY;
-          const dist = Math.hypot(dx, dy);
-          let diff = Math.atan2(dy, dx) - angle;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          if (Math.abs(diff) < 0.6) {
-            const sx = 160 + (diff / 0.52) * 160;
-            const size = Math.min(90, 95 / Math.max(0.3, dist));
-            ctx.fillStyle = '#f43f5e';
-            ctx.beginPath(); ctx.arc(sx, 97, size / 2, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(sx, 97, size / 5, 0, Math.PI * 2); ctx.fill();
-          }
-
-          ctx.fillStyle = flash > 0 ? '#38bdf8' : '#ffffff';
-          ctx.fillRect(148, 152, 24, 43);
-          if (flash > 0) {
-            ctx.fillStyle = 'rgba(56,189,248,0.65)';
-            ctx.beginPath(); ctx.arc(160, 145, 16, 0, Math.PI * 2); ctx.fill();
-            flash--;
-          }
-        }, 16);
-
-        stage.append(info, canvas, bar);
-        activeCleanup = () => { clearInterval(loop); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); };
-      }
-
-      // --- GAME 3: GEOMETRY PULSE RUNNER ---
-      function startPulse() {
-        const info = document.createElement('div');
-        info.style.cssText = 'font-size:12px;font-weight:600;color:#38bdf8;';
-        const canvas = document.createElement('canvas');
-        canvas.width = 320; canvas.height = 195;
-        canvas.style.cssText = 'background:#07090e;border:1px solid rgba(255,255,255,0.25);border-radius:12px;touch-action:none;';
-        const ctx = canvas.getContext('2d');
-
-        let py = 136, vy = 0, jumps = 0, rot = 0, score = 0, speed = 4.6;
-        let spikes = [{ x: 340 }, { x: 540 }];
-
-        const jump = () => {
-          if (jumps < 2) { vy = -8.6; jumps++; }
-        };
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); jump(); });
-        const kd = e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') jump(); };
-        window.addEventListener('keydown', kd);
-
-        const loop = setInterval(() => {
-          if (!document.body.contains(canvas)) { cleanup(); return; }
-          vy += 0.52;
-          py += vy;
-          if (py >= 136) { py = 136; vy = 0; jumps = 0; rot = Math.round(rot / (Math.PI / 2)) * (Math.PI / 2); }
-          else { rot += 0.14; }
-
-          score++;
-          speed = Math.min(8.5, 4.6 + score * 0.0015);
-          info.textContent = 'TAP SCREEN OR SPACE TO JUMP  |  SCORE: ' + Math.floor(score / 5);
-
-          ctx.fillStyle = '#07090e'; ctx.fillRect(0, 0, 320, 195);
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(0, 160); ctx.lineTo(320, 160); ctx.stroke();
-
-          spikes.forEach(s => {
-            s.x -= speed;
-            if (s.x < -30) s.x = 340 + Math.random() * 140;
-            ctx.fillStyle = '#f43f5e';
-            ctx.beginPath();
-            ctx.moveTo(s.x, 160); ctx.lineTo(s.x + 12, 134); ctx.lineTo(s.x + 24, 160);
-            ctx.closePath(); ctx.fill();
-
-            if (s.x < 72 && s.x + 20 > 52 && py + 22 > 138) {
-              score = 0; speed = 4.6; s.x = 360;
-              info.textContent = 'SHATTERED! Tap to keep running';
-            }
-          });
-
-          ctx.save();
-          ctx.translate(62, py + 12);
-          ctx.rotate(rot);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-12, -12, 24, 24);
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-          ctx.strokeRect(-8, -8, 16, 16);
-          ctx.restore();
-        }, 16);
-
-        stage.append(info, canvas);
-        activeCleanup = () => { clearInterval(loop); window.removeEventListener('keydown', kd); };
-      }
-
-      switchGame('racer');
+      search.addEventListener('input', (e) => renderTiles(e.target.value));
+      renderTiles();
+      body.append(topBar, grid, frame);
     }
   }
 };
