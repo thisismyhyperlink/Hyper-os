@@ -1,287 +1,327 @@
-// 1. Custom Vector Icons (Xbox, PS4, Games, Arcade, Cloak)
-const icons = {
-  xbox: '<svg viewBox="0 0 24 24" fill="#107c10"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.85 3.63c1.05.94 1.9 2.1 2.48 3.41-1.39-1.42-3.27-2.46-5.26-3.04.88-.47 1.84-.6 2.78-.37zm-9.7 0c.94-.23 1.9-.1 2.78.37-1.99.58-3.87 1.62-5.26 3.04.58-1.31 1.43-2.47 2.48-3.41zM12 8.75c2.25 1.98 4.86 5.14 5.58 8.37-1.46 1.76-3.66 2.88-6.08 2.88s-4.62-1.12-6.08-2.88c.72-3.23 3.33-6.39 5.58-8.37h1z"/></svg>',
-  ps4: '<svg viewBox="0 0 24 24" fill="#0070d1"><path d="M9.5 4.2v15.1l3.4 1.1V8.4c0-.6.3-1 .8-.8.6.2.7.7.7 1.3v4.8c2.2 1.1 3.9 0 3.9-3.1 0-3.2-1.1-4.6-4.4-5.7-1.1-.4-3.1-1-4.4-.7zm-1.2 11.4l-4.5 1.6c-1.3.5-1.5 1.2-.4 1.6 1.1.4 3 .5 4.3 0l.6-.2v-1.5l-.8.3c-.7.2-1.5.2-1.9 0-.4-.2-.2-.5.5-.8l2.2-.8v-.2zm11.8.3c-1.2-.4-3.1-.5-4.5-.1l-.6.2v1.5l1.2-.4c.7-.2 1.5-.2 1.9 0 .4.2.2.5-.5.8l-2.6.9v1.5l4.9-1.8c1.3-.5 1.5-1.2.2-1.6z"/></svg>',
-  games: '<svg viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1" fill="#00e5ff"/><circle cx="18" cy="13" r="1" fill="#00e5ff"/></svg>',
-  arcade: '<svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8v5H8z"/><circle cx="9" cy="16" r="1" fill="#a855f7"/><path d="M13 16h3"/></svg>',
-  cloak: '<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
-};
+// === 1. STARTUP TYPING + WINDOWS -> 4-TRIANGLE STAR ANIMATION ===
+const bootTerminal = document.getElementById('boot-terminal');
+const bootLogo = document.getElementById('boot-logo');
+const bootTitle = document.getElementById('boot-title');
+const bootScreen = document.getElementById('boot-screen');
 
-const dockItems = [
-  { id: 'xbox', label: 'Xbox', action: () => openLauncher('xbox') },
-  { id: 'ps4', label: 'PS4', action: () => openLauncher('ps4') },
-  { id: 'games', label: 'Games', action: () => openLauncher('games') },
-  { id: 'arcade', label: 'Arcade', action: () => openLauncher('arcade') },
-  { id: 'cloak', label: 'Cloak', action: () => cloakPage() }
+const RANDOM_QUOTES = [
+  "system kernel initialized // crisp geometry online...",
+  "loading bubble glass compositor & black wave engine...",
+  "all modules verified // zero bloat, pure speed...",
+  "welcome back operator // desktop environment synced..."
 ];
 
-const dockEl = document.getElementById('main-dock');
-dockItems.forEach(item => {
-  const btn = document.createElement('div');
-  btn.className = 'dock-item';
-  btn.innerHTML = icons[item.id] + '<span>' + item.label + '</span>';
-  btn.onclick = item.action;
-  dockEl.appendChild(btn);
-});
+const randomLine = RANDOM_QUOTES[Math.floor(Math.random() * RANDOM_QUOTES.length)];
+const bootLines = [
+  "> booting NOVA // DESK...",
+  "> welcome to navo desk, have fun with Ts one cause i worked really hard for this",
+  `> ${randomLine}`,
+  "> rendering interface [OK]"
+];
 
-// 2. Scenery Animation
-const sCanvas = document.getElementById('scenery');
-const sCtx = sCanvas.getContext('2d');
-let scenery = 'rain';
-let rainLines = [];
-let roadOffset = 0;
+function morphToStar() {
+  const targets = {
+    'tri-top':    [[100, 14], [82, 84], [118, 84], [100, 14]],
+    'tri-right':  [[186, 100], [116, 82], [116, 118], [186, 100]],
+    'tri-bottom': [[100, 186], [118, 116], [82, 116], [100, 186]],
+    'tri-left':   [[14, 100], [84, 118], [84, 82], [14, 100]]
+  };
 
-function resizeScenery() {
-  sCanvas.width = window.innerWidth;
-  sCanvas.height = window.innerHeight;
-  rainLines = Array.from({ length: 90 }, () => ({
-    x: Math.random() * sCanvas.width,
-    y: Math.random() * sCanvas.height,
-    len: 14 + Math.random() * 18,
-    spd: 7 + Math.random() * 6
+  const starts = {
+    'tri-top':    [[62, 62], [96, 62], [96, 96], [62, 96]],
+    'tri-right':  [[104, 62], [138, 62], [138, 96], [104, 96]],
+    'tri-left':   [[62, 104], [96, 104], [96, 138], [62, 138]],
+    'tri-bottom': [[104, 104], [138, 104], [138, 138], [104, 138]]
+  };
+
+  const duration = 750;
+  const startTime = performance.now();
+
+  function step(now) {
+    const t = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+
+    Object.keys(targets).forEach(id => {
+      const poly = document.getElementById(id);
+      const pts = starts[id].map((p, i) => {
+        const x = p[0] + (targets[id][i][0] - p[0]) * ease;
+        const y = p[1] + (targets[id][i][1] - p[1]) * ease;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      poly.setAttribute('points', pts);
+    });
+
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      bootTitle.classList.add('visible');
+      setTimeout(() => bootScreen.classList.add('fade-out'), 950);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+async function runBootSequence() {
+  for (const line of bootLines) {
+    for (let i = 0; i < line.length; i++) {
+      bootTerminal.textContent += line[i];
+      await new Promise(r => setTimeout(r, 18));
+    }
+    bootTerminal.textContent += "\n";
+    await new Promise(r => setTimeout(r, 160));
+  }
+
+  bootLogo.classList.add('flicker');
+  setTimeout(morphToStar, 900);
+}
+
+runBootSequence();
+
+// === 2. TOP-LEFT CLOCK & CALENDAR ===
+function updateDateTime() {
+  const now = new Date();
+  document.getElementById('hud-time').textContent = now.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  document.getElementById('hud-date').textContent = now.toLocaleDateString([], {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+// === 3. WALLPAPER ENGINE (ANIMATED & NON-ANIMATED) ===
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let currentWallpaper = 'topo-anim';
+let phase = 0;
+let raindrops = [];
+
+function resizeBg() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  raindrops = Array.from({ length: 110 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    s: 7 + Math.random() * 6,
+    l: 12 + Math.random() * 14
   }));
 }
-window.addEventListener('resize', resizeScenery);
-resizeScenery();
+window.addEventListener('resize', resizeBg);
+resizeBg();
 
-function drawScenery() {
-  const w = sCanvas.width, h = sCanvas.height;
-  sCtx.clearRect(0, 0, w, h);
+function drawBlackSquiggles(t) {
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, '#181c26');
+  grad.addColorStop(1, '#0e1118');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  if (scenery === 'rain') {
-    sCtx.fillStyle = 'rgba(10, 18, 36, 0.85)';
-    for (let x = 0; x < w; x += 55) {
-      const bh = 80 + ((x * 37) % 140);
-      sCtx.fillRect(x, h - bh, 48, bh);
+  ctx.strokeStyle = '#040507';
+  ctx.lineWidth = 2.2;
+
+  const spacing = 36;
+  for (let y = -40; y < canvas.height + 60; y += spacing) {
+    ctx.beginPath();
+    for (let x = 0; x <= canvas.width; x += 24) {
+      const wave =
+        Math.sin(x * 0.006 + t + y * 0.015) * 18 +
+        Math.cos(x * 0.014 - t * 0.7) * 9;
+      if (x === 0) ctx.moveTo(x, y + wave);
+      else ctx.lineTo(x, y + wave);
     }
-    sCtx.strokeStyle = 'rgba(130, 210, 255, 0.42)';
-    sCtx.lineWidth = 1.2;
-    rainLines.forEach(r => {
-      sCtx.beginPath();
-      sCtx.moveTo(r.x, r.y);
-      sCtx.lineTo(r.x - 3, r.y + r.len);
-      sCtx.stroke();
-      r.y += r.spd;
-      r.x -= 1.2;
-      if (r.y > h) { r.y = -20; r.x = Math.random() * w; }
+    ctx.stroke();
+  }
+}
+
+function renderWallpaper() {
+  if (currentWallpaper === 'topo-anim') {
+    phase += 0.015;
+    drawBlackSquiggles(phase);
+  } else if (currentWallpaper === 'topo-static') {
+    drawBlackSquiggles(1.4);
+  } else if (currentWallpaper === 'rain-anim') {
+    ctx.fillStyle = '#090c14';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1.2;
+    raindrops.forEach(d => {
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 2, d.y + d.l);
+      ctx.stroke();
+      d.y += d.s;
+      if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
     });
-  } else {
-    const horizon = h * 0.58;
-    sCtx.fillStyle = 'rgba(0, 229, 255, 0.16)';
-    sCtx.beginPath();
-    sCtx.arc(w / 2, horizon - 30, 90, 0, Math.PI * 2);
-    sCtx.fill();
-
-    sCtx.fillStyle = '#0c111d';
-    sCtx.beginPath();
-    sCtx.moveTo(w * 0.42, horizon);
-    sCtx.lineTo(w * 0.58, horizon);
-    sCtx.lineTo(w * 0.95, h);
-    sCtx.lineTo(w * 0.05, h);
-    sCtx.closePath();
-    sCtx.fill();
-
-    roadOffset = (roadOffset + 4) % 40;
-    sCtx.strokeStyle = '#00e5ff';
-    sCtx.lineWidth = 3;
-    for (let y = horizon + roadOffset; y < h; y += 40) {
-      const progress = (y - horizon) / (h - horizon);
-      sCtx.beginPath();
-      sCtx.moveTo(w / 2, y);
-      sCtx.lineTo(w / 2, y + 18 * progress);
-      sCtx.stroke();
+  } else if (currentWallpaper === 'grid-anim') {
+    phase += 0.02;
+    ctx.fillStyle = '#080a0f';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    const offset = (phase * 20) % 48;
+    for (let x = offset; x < canvas.width; x += 48) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
     }
-  }
-  requestAnimationFrame(drawScenery);
-}
-drawScenery();
-
-function setScenery(type, btn) {
-  scenery = type;
-  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-}
-
-// 3. Live Clock & Date
-function updateTime() {
-  const now = new Date();
-  const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-  const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-  document.getElementById('rm-day').textContent = days[now.getDay()].split('').join(' ');
-  document.getElementById('rm-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  document.getElementById('rm-date').textContent = months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
-}
-setInterval(updateTime, 1000);
-updateTime();
-// 4. Working Multi-Engine Search Bar
-const p1 = ['/', 's', 'e', 'a', 'r', 'c', 'h', '?', 'q', '='].join('');
-const p2 = ['/', '?', 'q', '='].join('');
-const engines = [
-  { name: 'Google', url: 'https://google.com' + p1 },
-  { name: 'DuckDuckGo', url: 'https://duckduckgo.com' + p2 },
-  { name: 'Bing', url: 'https://bing.com' + p1 },
-  { name: 'Brave', url: 'https://brave.com' + p1 }
-];
-let engIndex = 0;
-
-function nextEngine() {
-  engIndex = (engIndex + 1) % engines.length;
-  document.getElementById('eng-btn').textContent = engines[engIndex].name;
-}
-
-document.getElementById('web-search').addEventListener('submit', e => {
-  e.preventDefault();
-  const q = document.getElementById('web-input').value.trim();
-  if (!q) return;
-  const link = (q.startsWith('http://') || q.startsWith('https://'))
-    ? q
-    : (q.includes('.') && !q.includes(' '))
-      ? 'https://' + q
-      : engines[engIndex].url + encodeURIComponent(q);
-  window.open(link, '_blank');
-});
-
-// 5. Game & Console Libraries (Poki, CrazyGames, Xbox, PS4)
-const libraries = {
-  xbox: [
-    { title: 'Xbox Cloud Gaming', src: 'Official Cloud', url: 'https://xbox.com' },
-    { title: 'Fortnite (Cloud)', src: 'Free Xbox Cloud', url: 'https://xbox.com' },
-    { title: 'Halo Infinite', src: 'Xbox Cloud', url: 'https://xbox.com' },
-    { title: 'Forza Horizon 5', src: 'Xbox Cloud', url: 'https://xbox.com' }
-  ],
-  ps4: [
-    { title: 'PlayStation Store', src: 'PS4 / PS5 Hub', url: 'https://playstation.com' },
-    { title: 'God of War Ragnarok', src: 'PlayStation', url: 'https://playstation.com' },
-    { title: 'Marvel Spider-Man', src: 'PlayStation', url: 'https://playstation.com' },
-    { title: 'Gran Turismo 7', src: 'PlayStation', url: 'https://playstation.com' }
-  ],
-  games: [
-    { title: 'Subway Surfers', src: 'Poki', url: 'https://poki.com' },
-    { title: 'Temple Run 2', src: 'Poki', url: 'https://poki.com' },
-    { title: 'Moto X3M', src: 'Poki', url: 'https://poki.com' },
-    { title: 'Stickman Hook', src: 'Poki', url: 'https://poki.com' },
-    { title: 'Shell Shockers', src: 'CrazyGames', url: 'https://crazygames.com' },
-    { title: 'Smash Karts', src: 'CrazyGames', url: 'https://crazygames.com' },
-    { title: 'Ragdoll Archers', src: 'CrazyGames', url: 'https://crazygames.com' },
-    { title: 'Bloxd.io', src: 'CrazyGames', url: 'https://crazygames.com' }
-  ]
-};
-
-let snkTimer = null;
-
-function closeLauncher() {
-  clearInterval(snkTimer);
-  document.getElementById('win-backdrop').classList.add('hidden');
-}
-
-function openLauncher(key) {
-  clearInterval(snkTimer);
-  const wrap = document.getElementById('win-backdrop');
-  const title = document.getElementById('modal-title');
-  const box = document.getElementById('modal-content');
-  wrap.classList.remove('hidden');
-
-  if (key === 'arcade') {
-    title.textContent = 'BUILT-IN ARCADE // CYBER SNAKE';
-    box.innerHTML = `
-      <div class="arcade-wrap">
-        <div id="snk-sc" style="font-family:monospace;font-size:0.85rem;color:#00e5ff;">Score: 0</div>
-        <canvas id="snk-box" width="260" height="260"></canvas>
-        <div style="display:grid;grid-template-columns:repeat(3,48px);gap:6px;margin-top:4px;">
-          <div></div><button class="pill-btn" style="justify-content:center;padding:10px;" onclick="setDir(0,-1)">W</button><div></div>
-          <button class="pill-btn" style="justify-content:center;padding:10px;" onclick="setDir(-1,0)">A</button>
-          <button class="pill-btn" style="justify-content:center;padding:10px;" onclick="setDir(0,1)">S</button>
-          <button class="pill-btn" style="justify-content:center;padding:10px;" onclick="setDir(1,0)">D</button>
-        </div>
-        <button class="pill-btn" onclick="runSnakeGame()">Restart Game</button>
-      </div>`;
-    runSnakeGame();
-    return;
+    for (let y = offset; y < canvas.height; y += 48) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+  } else if (currentWallpaper === 'obsidian-static') {
+    ctx.fillStyle = '#0a0b0e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  } else if (currentWallpaper === 'slate-static') {
+    const g = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 60, canvas.width / 2, canvas.height / 2, canvas.width * 0.7);
+    g.addColorStop(0, '#1c212c');
+    g.addColorStop(1, '#090b10');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  const names = { xbox: 'XBOX CLOUD LIBRARY', ps4: 'PLAYSTATION 4 HUB', games: 'POKI & CRAZYGAMES HUB' };
-  title.textContent = names[key];
+  requestAnimationFrame(renderWallpaper);
+}
+renderWallpaper();
 
-  const grid = document.createElement('div');
-  grid.className = 'game-grid';
-  libraries[key].forEach(g => {
-    const card = document.createElement('div');
-    card.className = 'game-card';
-    card.innerHTML = '<div class="game-info"><span class="game-name">' + g.title + '</span><span class="game-src">' + g.src + '</span></div><span class="launch-tag">PLAY</span>';
-    card.onclick = () => launchInsideHud(g.title, g.url);
-    grid.appendChild(card);
+// Wallpaper Menu Controls
+const wpToggleBtn = document.getElementById('wp-toggle-btn');
+const wpPanel = document.getElementById('wp-panel');
+
+wpToggleBtn.addEventListener('click', () => wpPanel.classList.toggle('hidden'));
+document.querySelectorAll('.wp-option').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.wp-option').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentWallpaper = btn.dataset.wp;
   });
-  box.innerHTML = '';
-  box.appendChild(grid);
-}
-
-// 6. Built-In Snake Game (Keyboard + Touch D-Pad)
-let sVec = { x: 1, y: 0 };
-function setDir(x, y) {
-  if (x !== 0 && sVec.x !== -x) sVec = { x, y: 0 };
-  if (y !== 0 && sVec.y !== -y) sVec = { x: 0, y };
-}
-
-window.addEventListener('keydown', e => {
-  const k = e.key.toLowerCase();
-  if (k === 'arrowup' || k === 'w') setDir(0, -1);
-  if (k === 'arrowdown' || k === 's') setDir(0, 1);
-  if (k === 'arrowleft' || k === 'a') setDir(-1, 0);
-  if (k === 'arrowright' || k === 'd') setDir(1, 0);
 });
 
-function runSnakeGame() {
-  clearInterval(snkTimer);
-  const c = document.getElementById('snk-box');
-  if (!c) return;
-  const cx = c.getContext('2d');
-  let snk = [{ x: 6, y: 6 }];
-  let fd = { x: 10, y: 6 };
-  let sc = 0;
-  sVec = { x: 1, y: 0 };
+// === 4. BUBBLE DOCK APPS & DRAGGABLE WINDOWS ===
+const windowLayer = document.getElementById('window-layer');
+let zIndexCounter = 40;
 
-  snkTimer = setInterval(() => {
-    const hd = { x: snk[0].x + sVec.x, y: snk[0].y + sVec.y };
-    if (hd.x < 0 || hd.x >= 13 || hd.y < 0 || hd.y >= 13 || snk.some(p => p.x === hd.x && p.y === hd.y)) {
-      clearInterval(snkTimer);
-      document.getElementById('snk-sc').textContent = 'Game Over • Final Score: ' + sc;
-      return;
+const APPS = {
+  proflix: {
+    title: 'Proflix // Stream Hub',
+    html: `
+      <div class="launch-card">
+        <h3>Proflix Media Launcher</h3>
+        <p style="color:rgba(255,255,255,0.7);font-size:13px;">Launch Netflix streaming in a clean desktop session.</p>
+        <button class="action-btn" onclick="window.open('https://netflix.com', '_blank', 'noopener')">Open Proflix</button>
+      </div>
+    `
+  },
+  pbox: {
+    title: 'Pbox // Cloud & Console',
+    html: `
+      <div class="launch-card">
+        <h3>Pbox Gaming Hub</h3>
+        <p style="color:rgba(255,255,255,0.7);font-size:13px;">Launch Xbox Cloud Gaming & profile dashboard.</p>
+        <button class="action-btn" onclick="window.open('https://xbox.com', '_blank', 'noopener')">Open Pbox</button>
+      </div>
+    `
+  },
+  pp4: {
+    title: 'PP4 // PlayStation Hub',
+    html: `
+      <div class="launch-card">
+        <h3>PP4 Network Launcher</h3>
+        <p style="color:rgba(255,255,255,0.7);font-size:13px;">Launch PlayStation Store & Remote Play portal.</p>
+        <button class="action-btn" onclick="window.open('https://playstation.com', '_blank', 'noopener')">Open PP4</button>
+      </div>
+    `
+  },
+  search: {
+    title: 'NOVA // Search',
+    html: `
+      <div class="launch-card" style="width:100%;">
+        <h3>Web Search</h3>
+        <div style="display:flex;gap:8px;width:100%;">
+          <input id="nova-q" style="flex:1;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff;" placeholder="Search Google..." />
+          <button id="nova-go" class="action-btn">Go</button>
+        </div>
+      </div>
+    `,
+    init: (win) => {
+      const inp = win.querySelector('#nova-q');
+      const go = () => {
+        if (inp.value.trim()) {
+          window.open('https://google.com' + encodeURIComponent(inp.value.trim()), '_blank', 'noopener');
+        }
+      };
+      win.querySelector('#nova-go').addEventListener('click', go);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     }
-    snk.unshift(hd);
-    if (hd.x === fd.x && hd.y === fd.y) {
-      sc += 10;
-      document.getElementById('snk-sc').textContent = 'Score: ' + sc;
-      fd = { x: Math.floor(Math.random() * 13), y: Math.floor(Math.random() * 13) };
-    } else {
-      snk.pop();
-    }
-    cx.fillStyle = '#050811';
-    cx.fillRect(0, 0, 260, 260);
-    cx.fillStyle = '#ff3b30';
-    cx.fillRect(fd.x * 20, fd.y * 20, 18, 18);
-    cx.fillStyle = '#00e5ff';
-    snk.forEach(p => cx.fillRect(p.x * 20, p.y * 20, 18, 18));
-  }, 130);
+  },
+  snake: {
+    title: 'Cyber Snake',
+    html: `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div id="snk-score" style="font-size:13px;font-weight:700;">Score: 0 (Use Arrow Keys)</div>
+        <canvas id="snk-cv" width="280" height="280" style="background:#050608;border:1px solid rgba(255,255,255,0.25);border-radius:12px;"></canvas>
+      </div>
+    `,
+    init: (win) => {
+      const cv = win.querySelector('#snk-cv');
+      const c = cv.getContext('2d');
+      const sc = win.querySelector('#snk-score');
+      let snake = [{ x: 140, y: 140 }], dir = 'RIGHT', food = { x: 60, y: 60 }, score = 0;
+      const onKey = e => {
+        if (e.key === 'ArrowLeft' && dir !== 'RIGHT') dir = 'LEFT';
+        if (e.key === 'ArrowUp' && dir !== 'DOWN') dir = 'UP';
+        if (e.key === 'ArrowRight' && dir !== 'LEFT') dir = 'RIGHT';
+        if (e.key === 'ArrowDown' && dir !== 'UP') dir = 'DOWN';
+      };
+      document.addEventListener('keydown', onKey);
+      const timer = setInterval(() => {
+        if (!document.body.contains(cv)) { clearInterval(timer); document.removeEventListener('keydown', onKey); return; }
+        c.fillStyle = '#050608'; c.fillRect(0, 0, 280, 280);
+c.fillStyle = '#ffffff'; c.fillRect(food.x, food.y, 14, 14);
+snake.forEach((s, i) => { c.fillStyle = i === 0 ? '#ffffff' : 'rgba(255,255,255,0.55)'; c.fillRect(s.x, s.y, 13, 13); });
+let nx = snake[0].x + (dir === 'RIGHT' ? 14 : dir === 'LEFT' ? -14 : 0);
+let ny = snake[0].y + (dir === 'DOWN' ? 14 : dir === 'UP' ? -14 : 0);
+if (nx < 0 || ny < 0 || nx >= 280 || ny >= 280 || snake.some(s => s.x === nx && s.y === ny)) {
+snake = [{ x: 140, y: 140 }]; dir = 'RIGHT'; score = 0; sc.textContent = 'Score: 0 (Use Arrow Keys)'; return;
 }
-// 7. Cloak Tab
-function cloakPage() {
-  const w = window.open('about:blank', '_blank');
-  if (!w) { alert('Allow pop-ups to open in an about:blank tab.'); return; }
-  w.document.write('<iframe src="' + window.location.href + '" style="position:fixed;inset:0;width:100%;height:100%;border:none;"></iframe>');
-  w.document.title = 'Untitled document - Google Docs';
+snake.unshift({ x: nx, y: ny });
+if (nx === food.x && ny === food.y) {
+score += 10; sc.textContent = Score: ${score};
+food = { x: Math.floor(Math.random() * 20) * 14, y: Math.floor(Math.random() * 20) * 14 };
+} else {
+snake.pop();
 }
-
-// 8. Launch Inside HUD Frame
-function launchInsideHud(titleText, gameUrl) {
-  const title = document.getElementById('modal-title');
-  const box = document.getElementById('modal-content');
-  title.textContent = titleText.toUpperCase();
-  box.innerHTML =
-    '<div style="display:flex;flex-direction:column;gap:10px;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-        '<button class="pill-btn" onclick="openLauncher(\'games\')">Back to Library</button>' +
-        '<button class="pill-btn" onclick="document.getElementById(\'hud-frame\').requestFullscreen()">Fullscreen</button>' +
-      '</div>' +
-      '<iframe id="hud-frame" src="' + gameUrl + '" style="width:100%;height:420px;border:1px solid rgba(0,229,255,0.3);border-radius:12px;background:#050811;" allowfullscreen></iframe>' +
-    '</div>';
+}, 115);
 }
+}
+};
+function openApp(id) {
+const app = APPS[id];
+if (!app) return;
+const win = document.createElement('div');
+win.className = 'app-window';
+win.style.top = '110px';
+win.style.left = 'calc(50% - 290px)';
+win.style.zIndex = ++zIndexCounter;
+win.innerHTML = <div class="win-header"><span class="win-title">${app.title}</span><button class="win-close">✕</button></div><div class="win-body">${app.html}</div>;
+windowLayer.appendChild(win);
+win.addEventListener('mousedown', () => win.style.zIndex = ++zIndexCounter);
+win.querySelector('.win-close').addEventListener('click', () => win.remove());
+const header = win.querySelector('.win-header');
+let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+header.addEventListener('mousedown', e => {
+if (e.target.closest('.win-close')) return;
+drag = true; sx = e.clientX; sy = e.clientY; ox = win.offsetLeft; oy = win.offsetTop;
+});
+window.addEventListener('mousemove', e => {
+if (!drag) return;
+win.style.left = ${ox + (e.clientX - sx)}px;
+win.style.top = ${Math.max(0, oy + (e.clientY - sy))}px;
+});
+window.addEventListener('mouseup', () => drag = false);
+if (app.init) app.init(win);
+}
+document.querySelectorAll('.dock-item').forEach(btn => {
+btn.addEventListener('click', () => openApp(btn.dataset.app));
+});
