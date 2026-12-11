@@ -55,9 +55,7 @@ function morphToStar() {
       requestAnimationFrame(step);
     } else {
       bootTitle.classList.add('visible');
-      setTimeout(function() {
-        bootScreen.classList.add('fade-out');
-      }, 950);
+      setTimeout(function() { bootScreen.classList.add('fade-out'); }, 950);
     }
   }
   requestAnimationFrame(step);
@@ -73,31 +71,21 @@ async function runBootSequence() {
     bootTerminal.textContent += '\n';
     await new Promise(function(r) { setTimeout(r, 160); });
   }
-
   bootLogo.classList.add('flicker');
   setTimeout(morphToStar, 900);
 }
-
 runBootSequence();
 
 // === 2. TOP-LEFT CLOCK & CALENDAR ===
 function updateDateTime() {
   const now = new Date();
-  document.getElementById('hud-time').textContent = now.toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-  document.getElementById('hud-date').textContent = now.toLocaleDateString([], {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  });
+  document.getElementById('hud-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('hud-date').textContent = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 }
 setInterval(updateDateTime, 1000);
 updateDateTime();
 
-// === 3. WALLPAPER ENGINE (ANIMATED & NON-ANIMATED) ===
+// === 3. WALLPAPER ENGINE ===
 const canvas = document.getElementById('bg-canvas');
 const ctx = canvas.getContext('2d');
 let currentWallpaper = 'topo-anim';
@@ -109,12 +97,7 @@ function resizeBg() {
   canvas.height = window.innerHeight;
   raindrops = [];
   for (let i = 0; i < 110; i++) {
-    raindrops.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      s: 7 + Math.random() * 6,
-      l: 12 + Math.random() * 14
-    });
+    raindrops.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, s: 7 + Math.random() * 6, l: 12 + Math.random() * 14 });
   }
 }
 window.addEventListener('resize', resizeBg);
@@ -129,14 +112,10 @@ function drawBlackSquiggles(t) {
 
   ctx.strokeStyle = '#040507';
   ctx.lineWidth = 2.2;
-
-  const spacing = 36;
-  for (let y = -40; y < canvas.height + 60; y += spacing) {
+  for (let y = -40; y < canvas.height + 60; y += 36) {
     ctx.beginPath();
     for (let x = 0; x <= canvas.width; x += 24) {
-      const wave =
-        Math.sin(x * 0.006 + t + y * 0.015) * 18 +
-        Math.cos(x * 0.014 - t * 0.7) * 9;
+      const wave = Math.sin(x * 0.006 + t + y * 0.015) * 18 + Math.cos(x * 0.014 - t * 0.7) * 9;
       if (x === 0) ctx.moveTo(x, y + wave);
       else ctx.lineTo(x, y + wave);
     }
@@ -156,10 +135,7 @@ function renderWallpaper() {
     ctx.strokeStyle = 'rgba(255,255,255,0.22)';
     ctx.lineWidth = 1.2;
     raindrops.forEach(function(d) {
-      ctx.beginPath();
-      ctx.moveTo(d.x, d.y);
-      ctx.lineTo(d.x - 2, d.y + d.l);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2, d.y + d.l); ctx.stroke();
       d.y += d.s;
       if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
     });
@@ -170,12 +146,8 @@ function renderWallpaper() {
     ctx.strokeStyle = 'rgba(255,255,255,0.06)';
     ctx.lineWidth = 1;
     const offset = (phase * 20) % 48;
-    for (let x = offset; x < canvas.width; x += 48) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-    }
-    for (let y = offset; y < canvas.height; y += 48) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-    }
+    for (let x = offset; x < canvas.width; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+    for (let y = offset; y < canvas.height; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
   } else if (currentWallpaper === 'obsidian-static') {
     ctx.fillStyle = '#0a0b0e';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -186,24 +158,16 @@ function renderWallpaper() {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
-
   requestAnimationFrame(renderWallpaper);
 }
 renderWallpaper();
 
-// Wallpaper Menu Controls
 const wpToggleBtn = document.getElementById('wp-toggle-btn');
 const wpPanel = document.getElementById('wp-panel');
-
-wpToggleBtn.addEventListener('click', function() {
-  wpPanel.classList.toggle('hidden');
-});
-
+wpToggleBtn.addEventListener('click', function() { wpPanel.classList.toggle('hidden'); });
 document.querySelectorAll('.wp-option').forEach(function(btn) {
   btn.addEventListener('click', function() {
-    document.querySelectorAll('.wp-option').forEach(function(b) {
-      b.classList.remove('active');
-    });
+    document.querySelectorAll('.wp-option').forEach(function(b) { b.classList.remove('active'); });
     btn.classList.add('active');
     currentWallpaper = btn.dataset.wp;
   });
@@ -213,40 +177,76 @@ document.querySelectorAll('.wp-option').forEach(function(btn) {
 const windowLayer = document.getElementById('window-layer');
 let zIndexCounter = 40;
 
+function makeLauncher(body, heading, desc, btnLabel, url) {
+  const card = document.createElement('div');
+  card.className = 'launch-card';
+  const h3 = document.createElement('h3');
+  h3.textContent = heading;
+  const p = document.createElement('p');
+  p.style.cssText = 'color:rgba(255,255,255,0.7);font-size:13px;';
+  p.textContent = desc;
+  const btn = document.createElement('button');
+  btn.className = 'action-btn';
+  btn.textContent = btnLabel;
+  btn.addEventListener('click', function() { window.open(url, '_blank', 'noopener'); });
+  card.append(h3, p, btn);
+  body.appendChild(card);
+}
+
 const APPS = {
   proflix: {
     title: 'Proflix // Stream Hub',
-    html: '<div class="launch-card"><h3>Proflix Media Launcher</h3><p style="color:rgba(255,255,255,0.7);font-size:13px;">Launch Netflix streaming in a clean desktop session.</p><button class="action-btn" onclick="window.open(\'https://netflix.com\', \'_blank\', \'noopener\')">Open Proflix</button></div>'
+    build: function(body) { makeLauncher(body, 'Proflix Media Launcher', 'Launch Netflix streaming in a clean desktop session.', 'Open Proflix', 'https://netflix.com'); }
   },
   pbox: {
     title: 'Pbox // Cloud & Console',
-    html: '<div class="launch-card"><h3>Pbox Gaming Hub</h3><p style="color:rgba(255,255,255,0.7);font-size:13px;">Launch Xbox Cloud Gaming & profile dashboard.</p><button class="action-btn" onclick="window.open(\'https://xbox.com\', \'_blank\', \'noopener\')">Open Pbox</button></div>'
+    build: function(body) { makeLauncher(body, 'Pbox Gaming Hub', 'Launch Xbox Cloud Gaming & profile dashboard.', 'Open Pbox', 'https://xbox.com'); }
   },
   pp4: {
     title: 'PP4 // PlayStation Hub',
-    html: '<div class="launch-card"><h3>PP4 Network Launcher</h3><p style="color:rgba(255,255,255,0.7);font-size:13px;">Launch PlayStation Store & Remote Play portal.</p><button class="action-btn" onclick="window.open(\'https://playstation.com\', \'_blank\', \'noopener\')">Open PP4</button></div>'
+    build: function(body) { makeLauncher(body, 'PP4 Network Launcher', 'Launch PlayStation Store & Remote Play portal.', 'Open PP4', 'https://playstation.com'); }
   },
   search: {
     title: 'NOVA // Search',
-    html: '<div class="launch-card" style="width:100%;"><h3>Web Search</h3><div style="display:flex;gap:8px;width:100%;"><input id="nova-q" style="flex:1;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff;" placeholder="Search Google..." /><button id="nova-go" class="action-btn">Go</button></div></div>',
-    init: function(win) {
-      const inp = win.querySelector('#nova-q');
+    build: function(body) {
+      const card = document.createElement('div');
+      card.className = 'launch-card';
+      card.style.width = '100%';
+      const h3 = document.createElement('h3');
+      h3.textContent = 'Web Search';
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;width:100%;';
+      const inp = document.createElement('input');
+      inp.placeholder = 'Search Google...';
+      inp.style.cssText = 'flex:1;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff;';
+      const btn = document.createElement('button');
+      btn.className = 'action-btn';
+      btn.textContent = 'Go';
       const go = function() {
-        if (inp.value.trim()) {
-          window.open('https://google.com' + encodeURIComponent(inp.value.trim()), '_blank', 'noopener');
-        }
+        if (inp.value.trim()) window.open('https://google.com' + encodeURIComponent(inp.value.trim()), '_blank', 'noopener');
       };
-      win.querySelector('#nova-go').addEventListener('click', go);
+      btn.addEventListener('click', go);
       inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') go(); });
+      row.append(inp, btn);
+      card.append(h3, row);
+      body.appendChild(card);
     }
   },
   snake: {
     title: 'Cyber Snake',
-    html: '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;"><div id="snk-score" style="font-size:13px;font-weight:700;">Score: 0 (Use Arrow Keys)</div><canvas id="snk-cv" width="280" height="280" style="background:#050608;border:1px solid rgba(255,255,255,0.25);border-radius:12px;"></canvas></div>',
-    init: function(win) {
-      const cv = win.querySelector('#snk-cv');
+    build: function(body) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;';
+      const sc = document.createElement('div');
+      sc.style.cssText = 'font-size:13px;font-weight:700;';
+      sc.textContent = 'Score: 0 (Use Arrow Keys)';
+      const cv = document.createElement('canvas');
+      cv.width = 280; cv.height = 280;
+      cv.style.cssText = 'background:#050608;border:1px solid rgba(255,255,255,0.25);border-radius:12px;';
+      wrap.append(sc, cv);
+      body.appendChild(wrap);
+
       const c = cv.getContext('2d');
-      const sc = win.querySelector('#snk-score');
       let snake = [{ x: 140, y: 140 }], dir = 'RIGHT', food = { x: 60, y: 60 }, score = 0;
       const onKey = function(e) {
         if (e.key === 'ArrowLeft' && dir !== 'RIGHT') dir = 'LEFT';
@@ -257,52 +257,68 @@ const APPS = {
       document.addEventListener('keydown', onKey);
       const timer = setInterval(function() {
         if (!document.body.contains(cv)) { clearInterval(timer); document.removeEventListener('keydown', onKey); return; }
-Use code with caution.
-c.fillStyle = '#050608'; c.fillRect(0, 0, 280, 280);
-c.fillStyle = '#ffffff'; c.fillRect(food.x, food.y, 14, 14);
-snake.forEach(function(s, i) { c.fillStyle = i === 0 ? '#ffffff' : 'rgba(255,255,255,0.55)'; c.fillRect(s.x, s.y, 13, 13); });
-let nx = snake[0].x + (dir === 'RIGHT' ? 14 : dir === 'LEFT' ? -14 : 0);
-let ny = snake[0].y + (dir === 'DOWN' ? 14 : dir === 'UP' ? -14 : 0);
-if (nx < 0 || ny < 0 || nx >= 280 || ny >= 280 || snake.some(function(s) { return s.x === nx && s.y === ny; })) {
-snake = [{ x: 140, y: 140 }]; dir = 'RIGHT'; score = 0; sc.textContent = 'Score: 0 (Use Arrow Keys)'; return;
-}
-snake.unshift({ x: nx, y: ny });
-if (nx === food.x && ny === food.y) {
-score += 10; sc.textContent = 'Score: ' + score;
-food = { x: Math.floor(Math.random() * 20) * 14, y: Math.floor(Math.random() * 20) * 14 };
-} else {
-snake.pop();
-}
-}, 115);
-}
-}
+        c.fillStyle = '#050608'; c.fillRect(0, 0, 280, 280);
+        c.fillStyle = '#ffffff'; c.fillRect(food.x, food.y, 14, 14);
+        snake.forEach(function(s, i) { c.fillStyle = i === 0 ? '#ffffff' : 'rgba(255,255,255,0.55)'; c.fillRect(s.x, s.y, 13, 13); });
+        let nx = snake[0].x + (dir === 'RIGHT' ? 14 : dir === 'LEFT' ? -14 : 0);
+        let ny = snake[0].y + (dir === 'DOWN' ? 14 : dir === 'UP' ? -14 : 0);
+        if (nx < 0 || ny < 0 || nx >= 280 || ny >= 280 || snake.some(function(s) { return s.x === nx && s.y === ny; })) {
+          snake = [{ x: 140, y: 140 }]; dir = 'RIGHT'; score = 0; sc.textContent = 'Score: 0 (Use Arrow Keys)'; return;
+        }
+        snake.unshift({ x: nx, y: ny });
+        if (nx === food.x && ny === food.y) {
+          score += 10; sc.textContent = 'Score: ' + score;
+          food = { x: Math.floor(Math.random() * 20) * 14, y: Math.floor(Math.random() * 20) * 14 };
+        } else {
+          snake.pop();
+        }
+      }, 115);
+    }
+  }
 };
+
 function openApp(id) {
-const app = APPS[id];
-if (!app) return;
-const win = document.createElement('div');
-win.className = 'app-window';
-win.style.top = '110px';
-win.style.left = 'calc(50% - 290px)';
-win.style.zIndex = ++zIndexCounter;
-win.innerHTML = '' + app.title + '✕' + app.html + '';
-windowLayer.appendChild(win);
-win.addEventListener('mousedown', function() { win.style.zIndex = ++zIndexCounter; });
-win.querySelector('.win-close').addEventListener('click', function() { win.remove(); });
-const header = win.querySelector('.win-header');
-let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
-header.addEventListener('mousedown', function(e) {
-if (e.target.closest('.win-close')) return;
-drag = true; sx = e.clientX; sy = e.clientY; ox = win.offsetLeft; oy = win.offsetTop;
-});
-window.addEventListener('mousemove', function(e) {
-if (!drag) return;
-win.style.left = (ox + (e.clientX - sx)) + 'px';
-win.style.top = Math.max(0, oy + (e.clientY - sy)) + 'px';
-});
-window.addEventListener('mouseup', function() { drag = false; });
-if (app.init) app.init(win);
+  const app = APPS[id];
+  if (!app) return;
+
+  const win = document.createElement('div');
+  win.className = 'app-window';
+  win.style.top = '110px';
+  win.style.left = 'calc(50% - 290px)';
+  win.style.zIndex = ++zIndexCounter;
+
+  const header = document.createElement('div');
+  header.className = 'win-header';
+  const titleSpan = document.createElement('span');
+  titleSpan.className = 'win-title';
+  titleSpan.textContent = app.title;
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'win-close';
+  closeBtn.textContent = '✕';
+  closeBtn.addEventListener('click', function() { win.remove(); });
+  header.append(titleSpan, closeBtn);
+
+  const body = document.createElement('div');
+  body.className = 'win-body';
+  app.build(body);
+
+  win.append(header, body);
+  windowLayer.appendChild(win);
+  win.addEventListener('mousedown', function() { win.style.zIndex = ++zIndexCounter; });
+
+  let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  header.addEventListener('mousedown', function(e) {
+    if (e.target === closeBtn) return;
+    drag = true; sx = e.clientX; sy = e.clientY; ox = win.offsetLeft; oy = win.offsetTop;
+  });
+  window.addEventListener('mousemove', function(e) {
+    if (!drag) return;
+    win.style.left = (ox + (e.clientX - sx)) + 'px';
+    win.style.top = Math.max(0, oy + (e.clientY - sy)) + 'px';
+  });
+  window.addEventListener('mouseup', function() { drag = false; });
 }
+
 document.querySelectorAll('.dock-item').forEach(function(btn) {
-btn.addEventListener('click', function() { openApp(btn.dataset.app); });
+  btn.addEventListener('click', function() { openApp(btn.dataset.app); });
 });
