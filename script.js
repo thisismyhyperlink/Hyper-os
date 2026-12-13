@@ -1,4 +1,4 @@
-/* ================= DOM HELPER ================= */
+/* ================= DOM & SVG HELPERS ================= */
 function el(tag, props = {}, children = []) {
   const node = document.createElement(tag);
   Object.entries(props).forEach(([k, v]) => {
@@ -15,6 +15,34 @@ function el(tag, props = {}, children = []) {
   return node;
 }
 
+function svgIcon(paths) {
+  const ns = "http://w3.org";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "21");
+  svg.setAttribute("height", "21");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.9");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  paths.forEach(([tag, attrs]) => {
+    const p = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([k, v]) => p.setAttribute(k, v));
+    svg.appendChild(p);
+  });
+  return svg;
+}
+
+const ICONS = {
+  grid: () => svgIcon([["rect", { x: 3, y: 3, width: 7, height: 7, rx: 1.5 }], ["rect", { x: 14, y: 3, width: 7, height: 7, rx: 1.5 }], ["rect", { x: 3, y: 14, width: 7, height: 7, rx: 1.5 }], ["rect", { x: 14, y: 14, width: 7, height: 7, rx: 1.5 }]]),
+  globe: () => svgIcon([["circle", { cx: 12, cy: 12, r: 9 }], ["line", { x1: 3.6, y1: 9, x2: 20.4, y2: 9 }], ["line", { x1: 3.6, y1: 15, x2: 20.4, y2: 15 }], ["path", { d: "M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z" }]]),
+  gamepad: () => svgIcon([["rect", { x: 2, y: 6, width: 20, height: 12, rx: 4 }], ["line", { x1: 6, y1: 12, x2: 10, y2: 12 }], ["line", { x1: 8, y1: 10, x2: 8, y2: 14 }], ["circle", { cx: 15, cy: 11, r: 1 }], ["circle", { cx: 17.5, cy: 13, r: 1 }]]),
+  music: () => svgIcon([["path", { d: "M9 18V5l12-2v13" }], ["circle", { cx: 6, cy: 18, r: 3 }], ["circle", { cx: 18, cy: 16, r: 3 }]]),
+  terminal: () => svgIcon([["polyline", { points: "4 17 10 11 4 5" }], ["line", { x1: 12, y1: 19, x2: 20, y2: 19 }]]),
+  settings: () => svgIcon([["circle", { cx: 12, cy: 12, r: 3 }], ["path", { d: "M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" }]])
+};
+
 /* ================= EDUCATIONAL PLACE LOGIC ================= */
 let currentUnit = "algebra";
 let currentGrade = "6";
@@ -22,37 +50,18 @@ let solvedCount = 0;
 let currentProblem = {};
 
 const unitMeta = {
-  algebra: {
-    title: "Pre-Algebra: Solving Equations",
-    desc: "Isolate the variable x and enter your numerical solution.",
-    label: "x ="
-  },
-  geometry: {
-    title: "Geometry & Area",
-    desc: "Calculate the area using standard middle-school formulas.",
-    label: "Area ="
-  },
-  fractions: {
-    title: "Ratios & Equivalent Values",
-    desc: "Solve the proportion for the missing number x.",
-    label: "x ="
-  },
-  drills: {
-    title: "Mental Math Speed Drills",
-    desc: "Evaluate the expression using order of operations (PEMDAS).",
-    label: "Result ="
-  }
+  algebra: { title: "Pre-Algebra: Solving Equations", desc: "Isolate the variable x and enter your numerical solution.", label: "x =" },
+  geometry: { title: "Geometry & Area", desc: "Calculate the area using standard middle-school formulas.", label: "Area =" },
+  fractions: { title: "Ratios & Equivalent Values", desc: "Solve the proportion for the missing number x.", label: "x =" },
+  drills: { title: "Mental Math Speed Drills", desc: "Evaluate the expression using order of operations (PEMDAS).", label: "Result =" }
 };
 
-function randInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
 function generateProblem() {
   const feedback = document.getElementById("feedback-box");
   const hintText = document.getElementById("hint-text");
   const input = document.getElementById("answer-input");
-
   feedback.className = "feedback-box hidden";
   hintText.classList.add("hidden");
   input.value = "";
@@ -64,43 +73,17 @@ function generateProblem() {
   document.getElementById("problem-tag").textContent = currentGrade + "th Grade | " + currentUnit.toUpperCase();
 
   if (currentUnit === "algebra") {
-    const a = randInt(2, 9);
-    const x = randInt(2, 12);
-    const b = randInt(1, 15);
-    const c = a * x + b;
-    currentProblem = {
-      text: `${a}x + ${b} = ${c}`,
-      answer: x,
-      hint: `Subtract ${b} from both sides (${a}x = ${c - b}), then divide by ${a} to get x = ${x}.`
-    };
+    const a = randInt(2, 9), x = randInt(2, 12), b = randInt(1, 15), c = a * x + b;
+    currentProblem = { text: `${a}x + ${b} = ${c}`, answer: x, hint: `Subtract ${b} from both sides (${a}x = ${c - b}), then divide by ${a} to get x = ${x}.` };
   } else if (currentUnit === "geometry") {
-    const base = randInt(4, 16);
-    const height = randInt(4, 14);
-    const area = (base * height) / 2;
-    currentProblem = {
-      text: `Triangle: base = ${base}, height = ${height}`,
-      answer: area,
-      hint: `Area = 1/2 x base x height -> 0.5 x ${base} x ${height} = ${area}.`
-    };
+    const base = randInt(4, 16), height = randInt(4, 14), area = (base * height) / 2;
+    currentProblem = { text: `Triangle: base = ${base}, height = ${height}`, answer: area, hint: `Area = 1/2 x base x height -> 0.5 x ${base} x ${height} = ${area}.` };
   } else if (currentUnit === "fractions") {
-    const mult = randInt(2, 7);
-    const num = randInt(2, 9);
-    const den = randInt(3, 10);
-    currentProblem = {
-      text: `${num} / ${den} = x / ${den * mult}`,
-      answer: num * mult,
-      hint: `Multiply the numerator ${num} by ${mult} to keep the ratio equal.`
-    };
+    const mult = randInt(2, 7), num = randInt(2, 9), den = randInt(3, 10);
+    currentProblem = { text: `${num} / ${den} = x / ${den * mult}`, answer: num * mult, hint: `Multiply the numerator ${num} by ${mult} to keep the ratio equal.` };
   } else {
-    const a = randInt(3, 12);
-    const b = randInt(2, 8);
-    const c = randInt(4, 15);
-    const ans = a * b + c;
-    currentProblem = {
-      text: `${a} x ${b} + ${c}`,
-      answer: ans,
-      hint: `Multiply ${a} x ${b} = ${a * b} first, then add ${c}.`
-    };
+    const a = randInt(3, 12), b = randInt(2, 8), c = randInt(4, 15);
+    currentProblem = { text: `${a} x ${b} + ${c}`, answer: a * b + c, hint: `Multiply ${a} x ${b} = ${a * b} first, then add ${c}.` };
   }
 
   document.getElementById("problem-text").textContent = currentProblem.text;
@@ -111,7 +94,6 @@ function checkAnswer() {
   const userVal = parseFloat(document.getElementById("answer-input").value);
   const feedback = document.getElementById("feedback-box");
   if (Number.isNaN(userVal)) return;
-
   feedback.classList.remove("hidden", "correct", "wrong");
   if (userVal === currentProblem.answer) {
     solvedCount++;
@@ -143,17 +125,10 @@ document.querySelectorAll(".grade-btn").forEach((btn) => {
 });
 
 document.getElementById("check-btn").addEventListener("click", checkAnswer);
-document.getElementById("answer-input").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") checkAnswer();
-});
+document.getElementById("answer-input").addEventListener("keydown", (e) => { if (e.key === "Enter") checkAnswer(); });
 document.getElementById("new-problem-btn").addEventListener("click", generateProblem);
-document.getElementById("hint-btn").addEventListener("click", () => {
-  document.getElementById("hint-text").classList.toggle("hidden");
-});
-document.getElementById("clear-pad-btn").addEventListener("click", () => {
-  document.getElementById("scratchpad").value = "";
-});
-
+document.getElementById("hint-btn").addEventListener("click", () => document.getElementById("hint-text").classList.toggle("hidden"));
+document.getElementById("clear-pad-btn").addEventListener("click", () => { document.getElementById("scratchpad").value = ""; });
 generateProblem();
 /* ================= FORGEOS MOUNT & ENGINE ================= */
 document.getElementById("somewhere-else-btn").addEventListener("click", launchForgeOS);
@@ -195,8 +170,16 @@ function launchForgeOS() {
     ])
   ]);
 
+  const bgVideo = el("video", { id: "forge-bg-video", className: "wallpaper-layer hidden", autoplay: "true", loop: "true", muted: "true", playsinline: "true", src: "bg.mp4" });
+  bgVideo.addEventListener("loadeddata", () => bgVideo.classList.remove("hidden"));
+
+  const bgImg = el("img", { id: "forge-bg-img", className: "wallpaper-layer hidden", src: "bg.jpg" });
+  bgImg.addEventListener("load", () => bgImg.classList.remove("hidden"));
+
   const desktopEl = el("div", { id: "forge-desktop", className: "forge-desktop hidden" }, [
-    el("canvas", { id: "samurai-canvas" }),
+    bgImg,
+    bgVideo,
+    el("div", { className: "hud-vignette" }),
     el("header", { className: "hud-topbar" }, [
       el("div", { className: "hud-left-status" }, [el("span", { id: "hud-clock", text: "18:00" })]),
       el("div", { className: "hud-day-header", text: todayWord }),
@@ -227,7 +210,7 @@ function launchForgeOS() {
         el("div", { className: "widget-header-row" }, [el("span", { text: "MEDIA" }), el("span", { text: "AUDIO DECK" })]),
         el("div", { className: "glass-widget", onclick: () => openForgeWindow("media") }, [
           el("div", { className: "widget-info" }, [
-            el("div", { className: "widget-icon-box", text: "M" }),
+            el("div", { className: "widget-icon-box" }, [ICONS.music()]),
             el("div", {}, [el("div", { className: "widget-title", text: "Ambient Synth" }), el("div", { className: "widget-sub", text: "Click to open Audio Deck" })])
           ]),
           el("span", { text: ">" })
@@ -237,18 +220,18 @@ function launchForgeOS() {
         el("div", { className: "widget-header-row" }, [el("span", { text: "CONSOLE EMULATOR" }), el("span", { text: "SUBSYSTEM" })]),
         el("div", { className: "glass-widget", onclick: () => openForgeWindow("emulator") }, [
           el("div", { className: "widget-info" }, [
-            el("div", { className: "widget-icon-box", text: "C" }),
+            el("div", { className: "widget-icon-box" }, [ICONS.gamepad()]),
             el("div", {}, [el("div", { className: "widget-title", text: "Subsystem Ready" }), el("div", { className: "widget-sub", text: "GBA / SNES / NES / PS1" })])
           ]),
           el("span", { text: ">" })
         ])
       ]),
       el("div", {}, [
-        el("div", { className: "widget-header-row" }, [el("span", { text: "SYSTEM UPDATE" }), el("span", { text: "PATCHES" })]),
-        el("div", { className: "glass-widget", onclick: () => openForgeWindow("changelog") }, [
+        el("div", { className: "widget-header-row" }, [el("span", { text: "WALLPAPER" }), el("span", { text: "CUSTOMIZE" })]),
+        el("div", { className: "glass-widget", onclick: () => openForgeWindow("settings") }, [
           el("div", { className: "widget-info" }, [
-            el("div", { className: "widget-icon-box", text: "U" }),
-            el("div", {}, [el("div", { className: "widget-title", text: "View Changelog" }), el("div", { className: "widget-sub", text: "Clean Rebuild - 60 FPS" })])
+            el("div", { className: "widget-icon-box" }, [ICONS.settings()]),
+            el("div", {}, [el("div", { className: "widget-title", text: "Wallpaper & Loop" }), el("div", { className: "widget-sub", text: "Set image or video loop" })])
           ]),
           el("span", { text: ">" })
         ])
@@ -257,21 +240,40 @@ function launchForgeOS() {
     el("div", { id: "fps-badge", className: "fps-badge", text: "60 FPS" }),
     el("div", { className: "dock-wrapper" }, [
       el("div", { className: "dock-left-bubble" }, [
-        el("button", { className: "dock-app-box", title: "Forge App Launcher", text: "F", onclick: () => openForgeWindow("launcher") })
+        el("button", { className: "dock-app-box", title: "Forge Launcher", onclick: () => openForgeWindow("launcher") }, [ICONS.grid()])
       ]),
       el("div", { className: "dock-main-bubble" }, [
-        el("button", { className: "dock-app-box", title: "Web Navigator", text: "W", onclick: () => openForgeWindow("browser") }),
-        el("button", { className: "dock-app-box", title: "Console Emulator", text: "E", onclick: () => openForgeWindow("emulator") }),
-        el("button", { className: "dock-app-box", title: "Audio Deck", text: "A", onclick: () => openForgeWindow("media") }),
-        el("button", { className: "dock-app-box", title: "Forge Terminal", text: "T", onclick: () => openForgeWindow("terminal") }),
-        el("button", { className: "dock-app-box", title: "Settings", text: "S", onclick: () => openForgeWindow("settings") })
+        el("button", { className: "dock-app-box", title: "Web Navigator", onclick: () => openForgeWindow("browser") }, [ICONS.globe()]),
+        el("button", { className: "dock-app-box", title: "Console Emulator", onclick: () => openForgeWindow("emulator") }, [ICONS.gamepad()]),
+        el("button", { className: "dock-app-box", title: "Audio Deck", onclick: () => openForgeWindow("media") }, [ICONS.music()]),
+        el("button", { className: "dock-app-box", title: "Forge Terminal", onclick: () => openForgeWindow("terminal") }, [ICONS.terminal()]),
+        el("button", { className: "dock-app-box", title: "Wallpaper & Settings", onclick: () => openForgeWindow("settings") }, [ICONS.settings()])
       ])
     ])
   ]);
 
   mount.append(bootEl, kernelEl, lockEl, desktopEl);
+
+  const savedBg = localStorage.getItem("forge_bg_url");
+  if (savedBg) applyWallpaper(savedBg);
+
   initBootAndClock();
 }
+function applyWallpaper(url) {
+  const vid = document.getElementById("forge-bg-video");
+  const img = document.getElementById("forge-bg-img");
+  if (!vid || !img) return;
+  if (url.match(/\.(mp4|webm|mov)(\?|$)/i) || url.startsWith("data:video")) {
+    img.classList.add("hidden");
+    vid.src = url;
+    vid.classList.remove("hidden");
+  } else {
+    vid.classList.add("hidden");
+    img.src = url;
+    img.classList.remove("hidden");
+  }
+}
+
 function initBootAndClock() {
   const startBtn = document.getElementById("forge-start-btn");
   const bootEl = document.getElementById("forge-boot");
@@ -292,18 +294,14 @@ function initBootAndClock() {
       "forge_kernel init_groups = { .usage = ATOMIC_INIT(2) };",
       "struct forge_hypervisor *hv_alloc(int cores) {",
       "  mount_subsystem(CONSOLE_SPACE);",
-      "  load_shader_loop(SAMURAI_BAMBOO_MIST);",
+      "  load_compositor(GLASS_DOCK_ENGINE);",
       "  [OK] forgeOS desktop ready."
     ];
     let idx = 0;
     kernelEl.innerHTML = "";
     const timer = setInterval(() => {
-      if (idx < lines.length) {
-        kernelEl.appendChild(el("div", { text: lines[idx++] }));
-      } else {
-        clearInterval(timer);
-        setTimeout(goToLock, 450);
-      }
+      if (idx < lines.length) kernelEl.appendChild(el("div", { text: lines[idx++] }));
+      else { clearInterval(timer); setTimeout(goToLock, 450); }
     }, 220);
   });
 
@@ -317,7 +315,6 @@ function initBootAndClock() {
   document.getElementById("unlock-btn").addEventListener("click", () => {
     lockEl.classList.add("hidden");
     desktopEl.classList.remove("hidden");
-    startSamuraiLoop();
   });
 
   const returnToEdu = () => {
@@ -342,143 +339,17 @@ function initBootAndClock() {
   setInterval(updateClock, 1000);
 }
 
-function startSamuraiLoop() {
-  const canvas = document.getElementById("samurai-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  const stalks = Array.from({ length: 18 }, (_, i) => ({
-    x: (i / 18) * window.innerWidth * 0.65 + Math.random() * 40,
-    width: 6 + Math.random() * 10,
-    speed: 0.008 + Math.random() * 0.006,
-    phase: Math.random() * Math.PI * 2,
-    alpha: 0.12 + Math.random() * 0.25
-  }));
-
-  const particles = Array.from({ length: 45 }, () => ({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
-    vx: 0.4 + Math.random() * 0.8,
-    vy: -0.2 + Math.random() * 0.5,
-    size: 1.5 + Math.random() * 2.5
-  }));
-
-  let t = 0;
-  let lastTime = performance.now();
-  let frames = 0;
-
-  function animate(now) {
-    t += 1;
-    frames++;
-    if (now - lastTime >= 1000) {
-      const fpsEl = document.getElementById("fps-badge");
-      if (fpsEl) fpsEl.textContent = frames + " FPS";
-      frames = 0;
-      lastTime = now;
-    }
-
-    const w = canvas.width;
-    const h = canvas.height;
-    const grad = ctx.createRadialGradient(w * 0.62, h * 0.42, 40, w * 0.5, h * 0.5, w * 0.85);
-    grad.addColorStop(0, "#272a30");
-    grad.addColorStop(0.55, "#111317");
-    grad.addColorStop(1, "#050608");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    stalks.forEach((s) => {
-      const sway = Math.sin(t * s.speed + s.phase) * 18;
-      ctx.strokeStyle = `rgba(180, 190, 200, ${s.alpha})`;
-      ctx.lineWidth = s.width;
-      ctx.beginPath();
-      ctx.moveTo(s.x, h);
-      ctx.quadraticCurveTo(s.x + sway * 0.5, h * 0.5, s.x + sway, 0);
-      ctx.stroke();
-
-      for (let ny = h * 0.2; ny < h; ny += 110) {
-        const nx = s.x + sway * (1 - ny / h);
-        ctx.fillStyle = `rgba(220, 230, 240, ${s.alpha * 1.3})`;
-        ctx.fillRect(nx - s.width * 0.7, ny, s.width * 1.4, 2);
-      }
-    });
-
-    const sx = w * 0.64;
-    const sy = h * 0.82;
-    const breathe = Math.sin(t * 0.03) * 3;
-
-    ctx.save();
-    ctx.fillStyle = "#07080a";
-    ctx.beginPath();
-    ctx.moveTo(sx - 55, h);
-    ctx.lineTo(sx - 25, sy - 110 + breathe);
-    ctx.lineTo(sx + 25, sy - 115 + breathe);
-    ctx.lineTo(sx + 70, h);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(sx - 4, sy - 132 + breathe, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    const scarfWave = Math.sin(t * 0.06) * 12;
-    ctx.strokeStyle = "#090a0d";
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(sx + 8, sy - 125 + breathe);
-    ctx.quadraticCurveTo(sx + 55, sy - 135 + scarfWave, sx + 105, sy - 115 - scarfWave);
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(226, 232, 240, 0.75)";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(sx - 20, sy - 92 + breathe);
-    ctx.lineTo(sx - 240, sy - 145 + breathe * 0.6);
-    ctx.stroke();
-    ctx.restore();
-
-    particles.forEach((p) => {
-      p.x += p.vx;
-      p.y += p.vy + Math.sin(t * 0.02 + p.x * 0.01) * 0.3;
-      if (p.x > w) p.x = 0;
-      if (p.y > h) p.y = 0;
-      if (p.y < 0) p.y = h;
-
-      ctx.fillStyle = "rgba(226, 232, 240, 0.25)";
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, p.size * 1.8, p.size * 0.7, 0.4, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    requestAnimationFrame(animate);
-  }
-
-  requestAnimationFrame(animate);
-}
-
 function openForgeWindow(type) {
   const desktop = document.getElementById("forge-desktop");
   const existing = document.getElementById("win-" + type);
-  if (existing) {
-    existing.style.zIndex = ++topZ;
-    return;
-  }
+  if (existing) { existing.style.zIndex = ++topZ; return; }
 
   const titleEl = el("div", { className: "win-title", text: type.toUpperCase() });
   const body = el("div", { className: "win-body" });
 
   if (type === "browser") {
-    const input = el("input", {
-      id: "nav-url-input",
-      placeholder: "Search DuckDuckGo or enter URL...",
-      style: "flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.4);color:#fff;"
-    });
+    titleEl.textContent = "WEB NAVIGATOR";
+    const input = el("input", { placeholder: "Search DuckDuckGo or enter URL...", style: "flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(0,0,0,0.45);color:#fff;" });
     const goBtn = el("button", {
       text: "Go",
       style: "padding:10px 16px;border-radius:8px;border:none;background:#fff;color:#000;font-weight:700;cursor:pointer;",
@@ -489,6 +360,30 @@ function openForgeWindow(type) {
       }
     });
     body.append(el("div", { style: "display:flex;gap:8px;margin-bottom:14px;" }, [input, goBtn]));
+  } else if (type === "settings") {
+    titleEl.textContent = "WALLPAPER & LOOP SETTINGS";
+    const urlInput = el("input", { placeholder: "Paste image or .mp4 video URL...", style: "flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(0,0,0,0.45);color:#fff;" });
+    const applyBtn = el("button", {
+      text: "Apply",
+      style: "padding:10px 16px;border-radius:8px;border:none;background:#fff;color:#000;font-weight:700;cursor:pointer;",
+      onclick: () => {
+        const u = urlInput.value.trim();
+        if (!u) return;
+        localStorage.setItem("forge_bg_url", u);
+        applyWallpaper(u);
+      }
+    });
+    const fileInput = el("input", { type: "file", accept: "image/*,video/mp4,video/webm", style: "margin-top:12px;color:#cbd5e1;" });
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      applyWallpaper(URL.createObjectURL(file));
+    });
+    body.append(
+      el("p", { style: "margin-bottom:10px;color:#cbd5e1;", text: "Upload a wallpaper/video from your iPad or paste any direct image/.mp4 link (or upload bg.jpg / bg.mp4 directly to your GitHub repo):" }),
+      el("div", { style: "display:flex;gap:8px;" }, [urlInput, applyBtn]),
+      fileInput
+    );
   } else {
     body.append(el("p", { text: "Module [" + type.toUpperCase() + "] active inside forgeOS." }));
   }
@@ -496,7 +391,7 @@ function openForgeWindow(type) {
   const win = el("div", {
     id: "win-" + type,
     className: "forge-window",
-    style: `z-index:${++topZ};left:${320 + Math.random() * 60}px;top:${100 + Math.random() * 40}px;`,
+    style: `z-index:${++topZ};left:${320 + Math.random() * 50}px;top:${95 + Math.random() * 35}px;`,
     onmousedown: () => { win.style.zIndex = ++topZ; }
   }, [
     el("div", { className: "win-titlebar" }, [
@@ -512,16 +407,8 @@ function openForgeWindow(type) {
   ]);
 
   let dragging = false, ox = 0, oy = 0;
-  win.querySelector(".win-titlebar").addEventListener("mousedown", (e) => {
-    dragging = true;
-    ox = e.clientX - win.offsetLeft;
-    oy = e.clientY - win.offsetTop;
-  });
-  window.addEventListener("mousemove", (e) => {
-    if (!dragging) return;
-    win.style.left = e.clientX - ox + "px";
-    win.style.top = e.clientY - oy + "px";
-  });
+  win.querySelector(".win-titlebar").addEventListener("mousedown", (e) => { dragging = true; ox = e.clientX - win.offsetLeft; oy = e.clientY - win.offsetTop; });
+  window.addEventListener("mousemove", (e) => { if (!dragging) return; win.style.left = e.clientX - ox + "px"; win.style.top = e.clientY - oy + "px"; });
   window.addEventListener("mouseup", () => { dragging = false; });
 
   desktop.appendChild(win);
