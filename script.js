@@ -1,5 +1,5 @@
 /* =========================================================
-   forgeOS // CUSTOM VECTOR SVG ICON REGISTRY (ZERO EMOJIS)
+   forgeOS // CUSTOM VECTOR SVG ICON REGISTRY
    ========================================================= */
 const SVG_ICONS = {
   wallpaper: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
@@ -25,9 +25,6 @@ function injectAllIcons() {
   });
 }
 
-/* =========================================================
-   WEB AUDIO SYNTH SFX (BOOT & UI FEEDBACK)
-   ========================================================= */
 let audioCtx = null;
 function playTone(freq, type, duration, vol = 0.06) {
   try {
@@ -45,9 +42,6 @@ function playTone(freq, type, duration, vol = 0.06) {
   } catch (e) {}
 }
 
-/* =========================================================
-   STAGE 1 -> STAGE 2: DIAGONAL WHITE-TO-BLACK SLICE
-   ========================================================= */
 const eduScreen = document.getElementById("edu-screen");
 const bootStage = document.getElementById("boot-stage");
 const desktopStage = document.getElementById("desktop-stage");
@@ -71,8 +65,8 @@ document.getElementById("somewhere-else-btn").addEventListener("click", () => {
     setTimeout(() => {
       startBtn.classList.add("slide-in");
       typeStartLabel("START");
-    }, 380);
-  }, 760);
+    }, 350);
+  }, 720);
 });
 
 function typeStartLabel(word) {
@@ -83,19 +77,15 @@ function typeStartLabel(word) {
     playTone(520 + i * 65, "triangle", 0.06, 0.04);
     i++;
     if (i >= word.length) clearInterval(iv);
-  }, 95);
+  }, 85);
 }
 
-/* =========================================================
-   STAGE 2 -> STAGE 3: CRT STATIC + CODE CASCADE + 3D PRISM
-   + SIMULTANEOUS PIXEL/DUST DISPERSION
-   ========================================================= */
 startBtn.addEventListener("click", runBootSequence);
 
 function runBootSequence() {
   startBtn.disabled = true;
   document.getElementById("boot-center").classList.add("hidden");
-  playTone(140, "sawtooth", 0.4, 0.06);
+  playTone(140, "sawtooth", 0.35, 0.06);
 
   const staticCanvas = document.getElementById("static-canvas");
   const codeBox = document.getElementById("code-cascade");
@@ -111,27 +101,28 @@ function runBootSequence() {
     staticCanvas.classList.add("hidden");
     codeBox.classList.remove("hidden");
     startCodeCascade(codeBox);
-  }, 650);
+  }, 450);
 
   setTimeout(() => {
     prismContainer.classList.remove("hidden");
-    playTone(440, "sine", 0.45, 0.07);
-  }, 1350);
+    playTone(440, "sine", 0.35, 0.07);
+  }, 950);
 
   setTimeout(() => {
     winLogo.classList.add("morph-out");
     prism3d.classList.remove("hidden");
-    playTone(660, "sine", 0.5, 0.07);
-  }, 2150);
+    playTone(660, "sine", 0.4, 0.07);
+  }, 1550);
 
   setTimeout(() => {
     codeBox.classList.add("hidden");
     prismContainer.classList.add("hidden");
     desktopStage.classList.remove("hidden");
-    triggerSimultaneousDustDispersion(() => {
+    setWallpaper(0);
+    triggerFastTopDownSweep(() => {
       bootStage.classList.add("hidden");
     });
-  }, 3050);
+  }, 2200);
 }
 
 function startCrtStatic(canvas) {
@@ -157,65 +148,48 @@ function startCrtStatic(canvas) {
 function startCodeCascade(el) {
   const lines = [
     "[BOOT] Initializing forgeOS kernel v2.0.4...",
-    "[OK] Mounting liquid-glass compositor (backdrop-blur=24px)",
-    "[OK] Loading custom vector SVG sprite table...",
-    "[OK] Allocating 32 animated shader wallpapers...",
-    "[OK] Binding cloud gaming portals: XBOX_CLOUD / PS4_REMOTE",
-    "[SYS] Decrypting desktop workspace & dock physics...",
-    "[READY] Handing control to graphical shell..."
+    "[OK] Mounting liquid-glass compositor",
+    "[OK] Loading custom SVG vector sprite table",
+    "[OK] Starting 32 live animated shaders",
+    "[READY] Sweeping into forgeOS HUD..."
   ];
   let idx = 0;
   el.textContent = "";
   const iv = setInterval(() => {
     el.textContent += lines[idx % lines.length] + "\n";
     idx++;
-    if (idx > 28) clearInterval(iv);
-  }, 45);
+    if (idx > 24) clearInterval(iv);
+  }, 35);
 }
 
-function triggerSimultaneousDustDispersion(onDone) {
+function triggerFastTopDownSweep(onDone) {
   const canvas = document.getElementById("dust-canvas");
   canvas.classList.remove("hidden");
   const ctx = canvas.getContext("2d");
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
-  const particles = [];
-  const cols = 48;
-  const rows = 28;
-  const cellW = canvas.width / cols;
-  const cellH = canvas.height / rows;
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      particles.push({
-        x: c * cellW,
-        y: r * cellH,
-        w: cellW + 1,
-        h: cellH + 1,
-        vx: (Math.random() - 0.5) * 4.5,
-        vy: -Math.random() * 3.5 - 0.8,
-        alpha: 1,
-        tint: Math.random() > 0.7 ? "#38bdf8" : "#07090d"
-      });
-    }
-  }
+  let sweepY = 0;
+  const speed = Math.max(28, canvas.height / 18);
 
   function animate() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    let alive = false;
-    for (const p of particles) {
-      if (p.alpha <= 0) continue;
-      alive = true;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.alpha -= 0.024;
-      ctx.globalAlpha = Math.max(0, p.alpha);
-      ctx.fillStyle = p.tint;
-      ctx.fillRect(p.x, p.y, p.w, p.h);
-    }
-    ctx.globalAlpha = 1;
-    if (alive) {
+    if (sweepY < canvas.height) {
+      ctx.fillStyle = "#05070b";
+      ctx.fillRect(0, sweepY, canvas.width, canvas.height - sweepY);
+
+      const grad = ctx.createLinearGradient(0, sweepY - 70, 0, sweepY + 18);
+      grad.addColorStop(0, "rgba(56, 189, 248, 0)");
+      grad.addColorStop(0.75, "rgba(56, 189, 248, 0.55)");
+      grad.addColorStop(1, "rgba(255, 255, 255, 0.9)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, sweepY - 70, canvas.width, 88);
+
+      for (let i = 0; i < 45; i++) {
+        ctx.fillStyle = Math.random() > 0.4 ? "rgba(125, 211, 252, 0.85)" : "rgba(255,255,255,0.8)";
+        ctx.fillRect(Math.random() * canvas.width, sweepY - Math.random() * 55, 3, 3);
+      }
+      sweepY += speed;
       requestAnimationFrame(animate);
     } else {
       canvas.classList.add("hidden");
@@ -225,63 +199,67 @@ function triggerSimultaneousDustDispersion(onDone) {
   animate();
 }
 /* =========================================================
-   APP REGISTRY, DRAGGABLE WINDOWS & CLOUD PORTALS
+   WORKING IN-OS APPS, EMBEDS & TRUE DOCK EXTRACTION
    ========================================================= */
 const APP_DATA = {
   "forged-game": {
-    title: "Forged-Game // Arcade Hub",
+    title: "Forged-Game // Instant Arcade",
+    embed: "https://play2048.co",
     url: "https://poki.com",
-    desc: "Built-in HTML5 arcade & browser game hub."
+    desc: "Play 2048 right inside forgeOS or launch full arcade."
+  },
+  spotify: {
+    title: "Spotify // forgeOS Sound Deck",
+    embed: "https://spotify.com",
+    url: "https://spotify.com",
+    desc: "Stream Phonk, Chill Beats & Gaming Mixes directly inside forgeOS."
   },
   tiktok: {
-    title: "TikTok // Social Stream",
-    url: "https://www.tiktok.com",
-    desc: "Watch & showcase forgeOS clips directly."
+    title: "TikTok // Creator Showcase",
+    url: "https://tiktok.com",
+    desc: "Launch TikTok in a dedicated full-screen browser tab."
   },
   steam: {
-    title: "Steam // Store & Community",
-    url: "https://store.steampowered.com",
-    desc: "Browse PC titles, library stats, and community hubs."
+    title: "Steam // Store & Library",
+    url: "https://steampowered.com",
+    desc: "Browse PC titles, wishlist, and community hubs."
   },
   "forge-cloud": {
-    title: "Forge-Cloud // Custom Cloud Hub",
-    url: "https://www.xbox.com/play",
-    desc: "Unified cloud portal launcher for browser sessions."
+    title: "Forge-Cloud // Cloud Gaming Hub",
+    url: "https://xbox.com",
+    desc: "Instant cloud gaming session launcher."
   },
   chrome: {
-    title: "Chrome // Multi-Engine Browser",
-    url: "https://www.google.com",
-    desc: "Clean multi-tab web launcher inside forgeOS."
+    title: "Chrome // Multi-Search Browser",
+    searchMode: true,
+    url: "https://google.com",
+    desc: "Search the web directly from your forgeOS window."
   },
   google: {
     title: "Google // Instant Search",
-    url: "https://www.google.com",
-    desc: "Quick web lookup & research portal."
+    searchMode: true,
+    url: "https://google.com",
+    desc: "Quick search bar with instant tab launch."
   },
   "cloud-53": {
-    title: "Cloud 5.3 // Virtual Node",
-    url: "https://play.geforcenow.com",
-    desc: "High-speed cloud streaming & remote session node."
+    title: "Cloud 5.3 // GeForce NOW Portal",
+    url: "https://geforcenow.com",
+    desc: "High-speed cloud streaming node."
   },
   gemini: {
-    title: "Gemini // AI Copilot",
-    url: "https://gemini.google.com",
-    desc: "AI assistant for coding, ideas, and workflows."
-  },
-  spotify: {
-    title: "Spotify // Web Audio Player",
-    url: "https://open.spotify.com",
-    desc: "Stream playlists and background vibes while gaming."
+    title: "Gemini // AI Assistant",
+    url: "https://google.com",
+    desc: "Open Gemini AI in a clean side tab."
   },
   xbox: {
-    title: "Xbox // Cloud Gaming Portal",
-    url: "https://www.xbox.com/play",
-    desc: "Launch Xbox Cloud Gaming in a dedicated full-screen tab."
+    title: "Xbox // Cloud Gaming",
+    url: "https://xbox.com",
+    desc: "Launch Xbox Cloud Gaming (supports controller & touch)."
   },
   ps4: {
-    title: "PS4 // PlayStation Cloud & Remote Portal",
-    url: "https://www.playstation.com",
-    desc: "Launch PlayStation portal & remote hub cleanly."
+    title: "PS4 // PlayStation Portal",
+    url: "https://playstation.com",
+    desc: "Launch PlayStation store, remote hub & library."
   }
 };
 
@@ -303,48 +281,65 @@ function openAppWindow(appKey) {
   win.className = "os-window";
   win.dataset.win = appKey;
   win.style.zIndex = ++zTop;
-  win.style.top = `${68 + Math.floor(Math.random() * 40)}px`;
-  win.style.left = `${105 + Math.floor(Math.random() * 55)}px`;
+  win.style.top = `${66 + Math.floor(Math.random() * 35)}px`;
+  win.style.left = `${100 + Math.floor(Math.random() * 50)}px`;
 
-  win.innerHTML = `
-    <div class="win-titlebar">
-      <div class="win-title">${SVG_ICONS[appKey] || ""}<span>${app.title}</span></div>
-      <div class="win-controls">
-        <button class="win-btn close" type="button" title="Close">&times;</button>
+  let bodyHtml = "";
+  if (app.embed) {
+    bodyHtml = `<iframe class="os-iframe" src="${app.embed}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+  } else if (app.searchMode) {
+    bodyHtml = `
+      <div class="portal-card">
+        <div style="flex:1">
+          <h4>${app.title}</h4>
+          <input class="forge-search-input" type="text" placeholder="Type a search or URL and press Enter..." style="width:100%;margin-top:8px;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff;font-size:13px;" />
+        </div>
+        <button class="launch-pill" type="button">Go</button>
       </div>
-    </div>
-    <div class="win-body">
+    `;
+  } else {
+    bodyHtml = `
       <div class="portal-card">
         <div>
           <h4>${app.title}</h4>
           <p>${app.desc}</p>
         </div>
-        <button class="launch-pill" type="button">Launch Session</button>
+        <button class="launch-pill" type="button">Open App</button>
       </div>
-      ${appKey === "forged-game" ? buildMiniGamePad() : ""}
+    `;
+  }
+
+  win.innerHTML = `
+    <div class="win-titlebar">
+      <div class="win-title">${SVG_ICONS[appKey] || ""}<span>${app.title}</span></div>
+      <div class="win-controls">
+        <button class="win-btn popout" type="button" title="Open Full Tab">&#8599;</button>
+        <button class="win-btn close" type="button" title="Close">&times;</button>
+      </div>
     </div>
+    <div class="win-body">${bodyHtml}</div>
   `;
 
   win.addEventListener("mousedown", () => { win.style.zIndex = ++zTop; });
   win.querySelector(".close").addEventListener("click", () => win.remove());
-  win.querySelector(".launch-pill").addEventListener("click", () => {
-    window.open(app.url, "_blank", "noopener,noreferrer");
-  });
+  win.querySelector(".popout").addEventListener("click", () => window.open(app.url, "_blank", "noopener,noreferrer"));
+
+  const launchBtn = win.querySelector(".launch-pill");
+  const searchInput = win.querySelector(".forge-search-input");
+  if (searchInput && launchBtn) {
+    const goSearch = () => {
+      const q = searchInput.value.trim();
+      const target = q ? (q.startsWith("http") ? q : `https://google.com{encodeURIComponent(q)}`) : app.url;
+      window.open(target, "_blank", "noopener,noreferrer");
+    };
+    launchBtn.addEventListener("click", goSearch);
+    searchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") goSearch(); });
+  } else if (launchBtn) {
+    launchBtn.addEventListener("click", () => window.open(app.url, "_blank", "noopener,noreferrer"));
+  }
 
   makeDraggable(win, win.querySelector(".win-titlebar"));
   windowsLayer.appendChild(win);
-}
-
-function buildMiniGamePad() {
-  return `
-    <div class="portal-card">
-      <div>
-        <h4>Quick Arcade Launcher</h4>
-        <p>Instant browser titles ready for desktop &amp; iPad play.</p>
-      </div>
-      <button class="launch-pill" type="button" onclick="window.open('https://www.crazygames.com','_blank','noopener')">Open Arcade</button>
-    </div>
-  `;
 }
 
 function makeDraggable(el, handle) {
@@ -365,9 +360,6 @@ function makeDraggable(el, handle) {
   handle.addEventListener("pointerup", () => { dragging = false; });
 }
 
-/* =========================================================
-   CLICK-AND-HOLD DOCK EXTRACTION (PULL ICONS ONTO DESKTOP)
-   ========================================================= */
 function setupDockInteractions() {
   const freeLayer = document.getElementById("free-desktop-layer");
 
@@ -386,9 +378,10 @@ function setupDockInteractions() {
     item.addEventListener("pointermove", (e) => {
       if (!pointerActive) return;
       const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
-      if (dist > 28 && !moved) {
+      if (dist > 26 && !moved) {
         moved = true;
-        spawnExtractedIcon(appKey, e.clientX - 34, e.clientY - 34, freeLayer);
+        item.classList.add("hidden");
+        spawnExtractedIcon(appKey, e.clientX - 34, e.clientY - 34, freeLayer, item);
       }
     });
 
@@ -400,7 +393,7 @@ function setupDockInteractions() {
   });
 }
 
-function spawnExtractedIcon(appKey, x, y, container) {
+function spawnExtractedIcon(appKey, x, y, container, dockItemEl) {
   if (document.querySelector(`.extracted-icon[data-app="${appKey}"]`)) return;
   const chip = document.createElement("div");
   chip.className = "extracted-icon";
@@ -425,8 +418,10 @@ function spawnExtractedIcon(appKey, x, y, container) {
   });
   chip.addEventListener("pointerup", (e) => {
     dragging = false;
-    if (e.clientY > window.innerHeight - 75) {
+    if (e.clientY > window.innerHeight - 80) {
       chip.remove();
+      if (dockItemEl) dockItemEl.classList.remove("hidden");
+      playTone(480, "sine", 0.08, 0.04);
       return;
     }
     if (!moved) openAppWindow(appKey);
@@ -434,22 +429,54 @@ function spawnExtractedIcon(appKey, x, y, container) {
 
   container.appendChild(chip);
 }
-
 /* =========================================================
-   32 ANIMATED WALLPAPERS (BG.MP4 + 31 PROCEDURAL SHADERS)
+   32 DISTINCT ANIMATED WALLPAPERS + BG.MP4 AUTOPLAY FIX
    ========================================================= */
-const WALLPAPERS = [
-  { id: 0, name: "01. Musashi Katana Loop (bg.mp4)", type: "video" },
-  ...Array.from({ length: 31 }, (_, i) => ({
-    id: i + 1,
-    name: `${String(i + 2).padStart(2, "0")}. Neon Flow #${i + 1}`,
-    type: "shader",
-    hue: (i * 23) % 360,
-    speed: 0.008 + (i % 5) * 0.003
-  }))
+const SCENE_TYPES = ["samurai", "matrix", "starfield", "cybergrid", "aurora", "embers", "rain", "waves"];
+const SCENE_NAMES = [
+  "01. Musashi Katana Video (bg.mp4)",
+  "02. Ronin Crimson Moon & Petals",
+  "03. Emerald Matrix Rain",
+  "04. Deep Space Warp Drive",
+  "05. Synthwave Cyber Grid",
+  "06. Northern Lights Aurora",
+  "07. Volcanic Katana Embers",
+  "08. Midnight Tokyo Neon Rain",
+  "09. Sapphire Ocean Waves",
+  "10. Phantom Violet Sakuras",
+  "11. Cobalt Matrix Stream",
+  "12. Hyperdrive Star Cluster",
+  "13. Laser Magenta Horizon",
+  "14. Solar Flare Aurora",
+  "15. Golden Forge Sparks",
+  "16. Cyber Ice Drizzle",
+  "17. Jade Dragon Mist",
+  "18. Blood Moon Samurai",
+  "19. Gold Hacker Terminal",
+  "20. Nebula Star Drift",
+  "21. Electric Cyan Grid",
+  "22. Emerald Borealis",
+  "23. Blue Plasma Embers",
+  "24. Purple Rain Alley",
+  "25. Arctic Plasma Waves",
+  "26. Ghost White Petals",
+  "27. Crimson Code Cascade",
+  "28. Void Warp Stars",
+  "29. Sunset Outrun Grid",
+  "30. Mystic Teal Aurora",
+  "31. Phoenix Ash Storm",
+  "32. Titanium Obsidian Flow"
 ];
 
+const WALLPAPERS = SCENE_NAMES.map((name, i) => ({
+  id: i,
+  name,
+  type: i === 0 ? "video" : SCENE_TYPES[(i - 1) % SCENE_TYPES.length],
+  hue: (i * 47) % 360
+}));
+
 let activeWp = 0;
+
 function openWallpaperPicker() {
   const existing = document.querySelector(`.os-window[data-win="wallpapers"]`);
   if (existing) { existing.style.zIndex = ++zTop; return; }
@@ -460,7 +487,7 @@ function openWallpaperPicker() {
   win.style.zIndex = ++zTop;
   win.innerHTML = `
     <div class="win-titlebar">
-      <div class="win-title">${SVG_ICONS.wallpaper}<span>Animated Wallpapers (32 Themes)</span></div>
+      <div class="win-title">${SVG_ICONS.wallpaper}<span>Animated Wallpapers (32 Scenes)</span></div>
       <div class="win-controls"><button class="win-btn close" type="button">&times;</button></div>
     </div>
     <div class="win-body">
@@ -491,6 +518,9 @@ function setWallpaper(id) {
   if (id === 0) {
     canvas.classList.add("hidden");
     video.classList.remove("hidden");
+    video.muted = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
     video.play().catch(() => {});
     return;
   }
@@ -501,35 +531,122 @@ function setWallpaper(id) {
   const ctx = canvas.getContext("2d");
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+
+  const particles = Array.from({ length: 95 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 1.6,
+    vy: 1 + Math.random() * 3,
+    sz: 1.5 + Math.random() * 3.5,
+    char: String.fromCharCode(0x30A0 + Math.floor(Math.random() * 96))
+  }));
+
   let t = 0;
-
   function render() {
-    t += wp.speed;
-    const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    g.addColorStop(0, `hsl(${(wp.hue + Math.sin(t) * 40) % 360}, 78%, 12%)`);
-    g.addColorStop(0.5, `hsl(${(wp.hue + 65 + Math.cos(t) * 40) % 360}, 85%, 22%)`);
-    g.addColorStop(1, `hsl(${(wp.hue + 140) % 360}, 75%, 10%)`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath();
-      ctx.strokeStyle = `hsla(${(wp.hue + i * 35) % 360}, 90%, 65%, 0.18)`;
-      ctx.lineWidth = 2;
-      for (let x = 0; x <= canvas.width; x += 40) {
-                const y = canvas.height * 0.5 + Math.sin(x * 0.004 + t * 2 + i) * (90 + i * 18);
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    t += 0.015;
+    if (wp.type === "matrix") {
+      ctx.fillStyle = "rgba(3, 7, 12, 0.14)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = `hsl(${wp.hue}, 90%, 58%)`;
+      ctx.font = "14px monospace";
+      for (const p of particles) {
+        ctx.fillText(p.char, p.x, p.y);
+        p.y += p.vy * 2.2;
+        if (p.y > canvas.height) { p.y = 0; p.x = Math.random() * canvas.width; }
       }
-      ctx.stroke();
+    } else if (wp.type === "samurai") {
+      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bg.addColorStop(0, "#09040c");
+      bg.addColorStop(1, `hsl(${wp.hue}, 55%, 12%)`);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      ctx.arc(canvas.width * 0.72, canvas.height * 0.28, 78, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${wp.hue}, 85%, 62%, 0.28)`;
+      ctx.fill();
+      for (const p of particles) {
+        ctx.fillStyle = `hsla(${wp.hue}, 90%, 72%, 0.75)`;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.sz * 1.6, p.sz * 0.8, Math.sin(t + p.x), 0, Math.PI * 2);
+        ctx.fill();
+        p.x += Math.sin(t + p.y * 0.01) * 1.4 - 0.6;
+        p.y += p.vy * 0.9;
+        if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+      }
+    } else if (wp.type === "starfield") {
+      ctx.fillStyle = "rgba(4, 6, 14, 0.35)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2, cy = canvas.height / 2;
+      for (const p of particles) {
+        const dx = p.x - cx, dy = p.y - cy;
+        p.x += dx * 0.025;
+        p.y += dy * 0.025;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(p.x, p.y, p.sz * 0.8, p.sz * 0.8);
+        if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
+          p.x = cx + (Math.random() - 0.5) * 120;
+          p.y = cy + (Math.random() - 0.5) * 120;
+        }
+      }
+    } else if (wp.type === "cybergrid") {
+      ctx.fillStyle = "#060412";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const horizon = canvas.height * 0.52;
+      ctx.strokeStyle = `hsla(${wp.hue}, 95%, 60%, 0.35)`;
+      ctx.lineWidth = 1.5;
+      for (let i = -12; i <= 12; i++) {
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2 + i * 35, horizon);
+        ctx.lineTo(canvas.width / 2 + i * 160, canvas.height);
+        ctx.stroke();
+      }
+      const offset = (t * 45) % 40;
+      for (let y = horizon; y < canvas.height; y += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + offset * 0.5);
+        ctx.lineTo(canvas.width, y + offset * 0.5);
+        ctx.stroke();
+      }
+    } else if (wp.type === "embers" || wp.type === "rain") {
+      ctx.fillStyle = "rgba(6, 9, 16, 0.32)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = `hsla(${wp.hue}, 95%, 62%, 0.75)`;
+      for (const p of particles) {
+        if (wp.type === "rain") {
+          ctx.fillRect(p.x, p.y, 1.5, 16);
+          p.y += p.vy * 4.5;
+          if (p.y > canvas.height) { p.y = -20; p.x = Math.random() * canvas.width; }
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2);
+          ctx.fill();
+          p.y -= p.vy * 1.3;
+          p.x += Math.sin(t + p.y * 0.02);
+          if (p.y < 0) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+        }
+      }
+    } else {
+      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      g.addColorStop(0, `hsl(${(wp.hue + Math.sin(t) * 35) % 360}, 78%, 11%)`);
+      g.addColorStop(1, `hsl(${(wp.hue + 95) % 360}, 82%, 18%)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = `hsla(${(wp.hue + i * 30) % 360}, 92%, 65%, 0.24)`;
+        ctx.lineWidth = 3;
+        for (let x = 0; x <= canvas.width; x += 35) {
+          const y = canvas.height * 0.5 + Math.sin(x * 0.004 + t * 2 + i) * (80 + i * 22);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
     }
     shaderAnimId = requestAnimationFrame(render);
   }
   render();
 }
 
-/* =========================================================
-   INIT DESKTOP SHORTCUTS, START DRAWER, CLOCK & PANIC CLOAK
-   ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
   injectAllIcons();
   setupDockInteractions();
