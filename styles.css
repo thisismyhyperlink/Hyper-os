@@ -1,281 +1,606 @@
-  // 7. FLOATING DRAGGABLE WINDOWS & APP CONTENT
-  const windowsContainer = document.getElementById("windows-container");
-  let zCounter = 35;
+/* =========================================================
+   forgeOS // CORE RESET & VARIABLES
+   ========================================================= */
+:root {
+  --bg-dark: #07090d;
+  --glass-bg: rgba(20, 24, 34, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
 
-  function makeCard(title, desc, btnText, url) {
-    return (
-      '<div class="portal-card">' +
-        '<h4>' + title + '</h4>' +
-        '<p>' + desc + '</p>' +
-        '<button class="primary-btn" onclick="window.open(\'' + url + '\', \'_blank\')">' + btnText + '</button>' +
-      '</div>'
-    );
-  }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
-  const appTemplates = {
-    "xbox": {
-      title: "Xbox Cloud Gaming Hub",
-      html: '<p style="margin-bottom:8px;"><strong>Status:</strong> Xbox Cloud Portal Active &bull; Controller &amp; Touch Ready</p>' +
-            '<div class="portal-grid">' +
-              makeCard("Xbox Cloud Gaming", "Stream console titles via official Xbox Cloud.", "Launch Cloud", "https://xbox.com") +
-              makeCard("Fortnite Cloud", "Instant browser play on Xbox Cloud.", "Play Now", "https://xbox.com") +
-            '</div>'
-    },
-    "ps4": {
-      title: "PS4 / PlayStation Cloud Portal",
-      html: '<p style="margin-bottom:8px;"><strong>Status:</strong> PlayStation Remote &amp; Cloud Hub Ready</p>' +
-            '<div class="portal-grid">' +
-              makeCard("PlayStation Portal", "Access your PlayStation account &amp; cloud library.", "Open PS Hub", "https://playstation.com") +
-              makeCard("PS Remote Play", "Connect directly to your PS4/PS5 session.", "Launch Remote", "https://playstation.net") +
-            '</div>'
-    },
-    "forged-game": {
-      title: "Forged-Game Arcade Library",
-      html: '<p style="margin-bottom:8px;">Built-in HTML5 &amp; Web Arcade Portals:</p>' +
-            '<div class="portal-grid">' +
-              makeCard("Poki Arcade", "Instant browser games collection.", "Open Poki", "https://poki.com") +
-              makeCard("CrazyGames", "3D WebGL &amp; multiplayer games.", "Open CrazyGames", "https://crazygames.com") +
-            '</div>'
-    },
-    "forge-cloud": {
-      title: "Forge-Cloud Workspace",
-      html: '<p style="margin-bottom:8px;"><strong>Forge-Cloud Storage &amp; Custom MP4 Wallpaper Loader</strong></p>' +
-            '<div class="portal-grid">' +
-              '<div class="portal-card"><h4>Load MP4 Live Wallpaper</h4><p>Upload your own katana/anime MP4 loop.</p><input type="file" id="mp4-upload" accept="video/mp4,video/webm" style="font-size:11px;margin-top:6px;"></div>' +
-              makeCard("GitHub Repo Sync", "Manage your forgeOS source files.", "Open GitHub", "https://github.com") +
-            '</div>'
-    },
-    "spotify": {
-      title: "Spotify Web Deck",
-      html: '<p style="margin-bottom:8px;">Launch Spotify Web Player while using forgeOS:</p>' +
-            '<div class="portal-grid">' +
-              makeCard("Spotify Player", "Stream music, playlists &amp; podcasts.", "Open Spotify", "https://spotify.com") +
-            '</div>'
-    },
-    "tiktok": {
-      title: "TikTok Creator Hub",
-      html: '<p style="margin-bottom:8px;">Ready to record your forgeOS showcase edit:</p>' +
-            '<div class="portal-grid">' +
-              makeCard("TikTok Web", "Upload &amp; view trending edits.", "Open TikTok", "https://tiktok.com") +
-            '</div>'
-    },
-    "steam": {
-      title: "Steam Store & Library",
-      html: '<div class="portal-grid">' +
-              makeCard("Steam Web Portal", "Browse games, community, and your library.", "Launch Steam", "https://steampowered.com") +
-            '</div>'
-    },
-    "chrome": {
-      title: "Chrome Multi-Search Browser",
-      html: '<p style="margin-bottom:8px;">Quick Web Search:</p>' +
-            '<form onsubmit="event.preventDefault(); window.open(\'https://google.com\' + encodeURIComponent(this.q.value), \'_blank\');" style="display:flex;gap:8px;">' +
-              '<input name="q" type="text" placeholder="Search the web..." style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff;">' +
-              '<button type="submit" class="primary-btn" style="margin-top:0;">Go</button>' +
-            '</form>'
-    },
-    "google": {
-      title: "Google Search",
-      html: '<form onsubmit="event.preventDefault(); window.open(\'https://google.com\' + encodeURIComponent(this.q.value), \'_blank\');" style="display:flex;gap:8px;margin-top:12px;">' +
-              '<input name="q" type="text" placeholder="Search Google..." style="flex:1;padding:9px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff;">' +
-              '<button type="submit" class="primary-btn" style="margin-top:0;">Search</button>' +
-            '</form>'
-    },
-    "claude": {
-      title: "Claude 5.3 AI Workspace",
-      html: '<p style="margin-bottom:8px;"><strong>Claude 5.3 Assistant Portal</strong></p>' +
-            '<div class="portal-grid">' +
-              makeCard("Launch Claude", "Open Claude AI for coding, writing &amp; brainstorming.", "Open Claude", "https://claude.ai") +
-            '</div>'
-    },
-    "gemini": {
-      title: "Gemini AI Workspace",
-      html: '<p style="margin-bottom:8px;"><strong>Google Gemini Assistant Portal</strong></p>' +
-            '<div class="portal-grid">' +
-              makeCard("Launch Gemini", "Open Gemini AI directly in a new tab.", "Open Gemini", "https://google.com") +
-            '</div>'
-    },
-    "wallpapers": {
-      title: "32 Dynamic Wallpapers",
-      html: '<p style="margin-bottom:8px;">Click any wallpaper below to switch live:</p>' +
-            '<div id="wp-picker-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;"></div>'
-    },
-    "security": {
-      title: "forgeOS Security Suite",
-      html: '<p style="margin-bottom:8px;"><strong>Shield Status:</strong> Active &bull; Panic Cloak Armed</p>' +
-            '<div style="display:flex;gap:8px;margin-top:10px;">' +
-              '<input id="new-pin-input" type="password" maxlength="6" placeholder="New PIN (4-6 digits)" style="flex:1;padding:7px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff;">' +
-              '<button id="save-pin-btn" class="primary-btn" style="margin-top:0;">Update PIN</button>' +
-            '</div>'
-    }
-  };
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--sans);
+}
 
-  function openAppWindow(appKey) {
-    const config = appTemplates[appKey] || { title: appKey, html: "App module loaded." };
-    const win = document.createElement("div");
-    win.className = "os-window glass-panel";
-    win.style.zIndex = ++zCounter;
-    win.style.left = Math.min(window.innerWidth - 320, 95 + (zCounter % 5) * 22) + "px";
-    win.style.top = Math.min(window.innerHeight - 260, 20 + (zCounter % 5) * 18) + "px";
+.hidden {
+  display: none !important;
+}
 
-    win.innerHTML =
-      '<div class="win-header">' +
-        '<span>' + config.title + '</span>' +
-        '<div class="win-controls">' +
-          '<button class="win-dot win-close" title="Close"></button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="win-body">' + config.html + '</div>';
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 
-    win.addEventListener("mousedown", () => { win.style.zIndex = ++zCounter; });
-    win.querySelector(".win-close").addEventListener("click", () => win.remove());
+/* =========================================================
+   STAGE 1: EDUCATIONAL DECOY PORTAL
+   ========================================================= */
+#edu-screen {
+  background: #f4f6f9;
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
 
-    // Draggable Window Header (Mouse + Touch)
-    const header = win.querySelector(".win-header");
-    let dragWin = false, offX = 0, offY = 0;
+.edu-header {
+  height: 60px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
-    const startDrag = (e) => {
-      const pt = e.touches ? e.touches[0] : e;
-      dragWin = true;
-      offX = pt.clientX - win.offsetLeft;
-      offY = pt.clientY - win.offsetTop;
-    };
-    const moveDrag = (e) => {
-      if (!dragWin) return;
-      const pt = e.touches ? e.touches[0] : e;
-      win.style.left = (pt.clientX - offX) + "px";
-      win.style.top = (pt.clientY - offY) + "px";
-    };
-    const endDrag = () => { dragWin = false; };
+.edu-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #0f172a;
+}
 
-    header.addEventListener("mousedown", startDrag);
-    window.addEventListener("mousemove", moveDrag);
-    window.addEventListener("mouseup", endDrag);
+.edu-badge {
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.05em;
+}
 
-    header.addEventListener("touchstart", startDrag, { passive: true });
-    window.addEventListener("touchmove", moveDrag, { passive: true });
-    window.addEventListener("touchend", endDrag);
+.edu-nav {
+  display: flex;
+  gap: 22px;
+  font-size: 14px;
+  color: #475569;
+  font-weight: 500;
+}
 
-    windowsContainer.appendChild(win);
+.edu-main {
+  max-width: 980px;
+  width: 100%;
+  margin: 44px auto;
+  padding: 0 24px;
+}
 
-    // Special hooks for Wallpapers, Security, & Custom MP4 upload
-    if (appKey === "wallpapers") {
-      const grid = win.querySelector("#wp-picker-grid");
-      wallpaperThemes.forEach((wp, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "secondary-btn";
-        btn.textContent = wp.name;
-        btn.addEventListener("click", () => {
-          currentWpIndex = idx;
-          initWallpaperEngine();
-        });
-        grid.appendChild(btn);
-      });
-    }
-    if (appKey === "security") {
-      win.querySelector("#save-pin-btn").addEventListener("click", () => {
-        const val = win.querySelector("#new-pin-input").value.trim();
-        if (val.length >= 4) {
-          savedPin = val;
-          localStorage.setItem("forgeOS_pin", val);
-          alert("forgeOS PIN updated!");
-        }
-      });
-    }
-    if (appKey === "forge-cloud") {
-      const fileInput = win.querySelector("#mp4-upload");
-      if (fileInput) {
-        fileInput.addEventListener("change", (e) => {
-          const file = e.target.files[0];
-          if (file) {
-            if (wpAnimId) cancelAnimationFrame(wpAnimId);
-            wpCanvas.classList.add("hidden");
-            wpVideo.src = URL.createObjectURL(file);
-            wpVideo.classList.remove("hidden");
-            wpNameTag.textContent = "Custom Video: " + file.name;
-          }
-        });
-      }
-    }
-  }
-});
-.shortcut-item {
-  width: 68px;
+.edu-hero h1 {
+  font-size: 28px;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.edu-hero p {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 28px;
+}
+
+.edu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.edu-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.edu-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.edu-card h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: #0f172a;
+}
+
+.edu-card p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.somewhere-btn {
+  position: fixed;
+  bottom: 18px;
+  left: 20px;
+  background: #e2e8f0;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.somewhere-btn:hover {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+/* =========================================================
+   DIAGONAL WHITE -> BLACK SLICE TRANSITION
+   ========================================================= */
+.diagonal-wipe {
+  position: fixed;
+  top: -30%;
+  left: -160%;
+  width: 150%;
+  height: 160%;
+  transform: skewX(-24deg);
+  pointer-events: none;
+  z-index: 40;
+  transition: left 0.72s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.wipe-white {
+  background: #ffffff;
+  z-index: 41;
+}
+
+.wipe-black {
+  background: #05070b;
+  z-index: 42;
+  transition-delay: 0.14s;
+}
+
+.diagonal-wipe.sweep-in {
+  left: -22%;
+}
+
+.diagonal-wipe.sweep-out {
+  left: 135%;
+}
+
+/* =========================================================
+   STAGE 2: FORGEOS START & BOOT SEQUENCE
+   ========================================================= */
+#boot-stage {
+  background: #05070b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#static-canvas {
+  z-index: 25;
+  opacity: 0.85;
+}
+
+.code-cascade {
+  z-index: 26;
+  padding: 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+  overflow: hidden;
+  white-space: pre-wrap;
+  opacity: 0.92;
+}
+
+.boot-center {
+  position: relative;
+  z-index: 30;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 22px;
+}
+
+.forge-title {
+  font-family: var(--mono);
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #ffffff 15%, #38bdf8 60%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.35));
+}
+
+.start-track {
+  width: 260px;
+  display: flex;
   justify-content: center;
-  gap: 5px;
-  padding: 6px 4px;
+}
+
+.start-btn {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #e0f2fe;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  padding: 12px 28px;
   border-radius: 10px;
   cursor: pointer;
-  transition: background 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  opacity: 0;
+  transform: translateX(-90px) skewX(-12deg);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, box-shadow 0.2s ease;
 }
 
-.shortcut-item:hover {
-  background: rgba(255, 255, 255, 0.12);
-  transform: translateY(-2px);
+.start-btn.slide-in {
+  opacity: 1;
+  transform: translateX(0) skewX(0deg);
 }
 
-.sc-icon {
-  width: 38px;
-  height: 38px;
+.start-btn:hover {
+  background: rgba(56, 189, 248, 0.18);
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.48);
+}
+
+.cursor {
+  animation: blink 0.85s infinite;
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.prism-container {
+  position: relative;
+  z-index: 32;
+  width: 140px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 800px;
+}
+
+.win-logo {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  animation: winFlicker 0.9s steps(2, end) infinite;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+}
+
+.win-logo .pane {
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  border-radius: 3px;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
+}
+
+.win-logo.morph-out {
+  transform: scale(0.35) rotateY(180deg);
+  opacity: 0;
+}
+
+@keyframes winFlicker {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  35% { opacity: 0.45; filter: brightness(0.8); }
+  65% { opacity: 0.95; filter: brightness(1.4); }
+}
+
+.prism-3d {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  transform-style: preserve-3d;
+  animation: spinPrism 2.2s linear infinite;
+  transition: opacity 0.3s ease;
+}
+
+.prism-face {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(125, 211, 252, 0.9);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(129, 140, 248, 0.25));
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+  clip-path: polygon(50% 0%, 100% 88%, 0% 88%);
+}
+
+.prism-face.front { transform: translateZ(26px) rotateX(14deg); }
+.prism-face.back  { transform: rotateY(180deg) translateZ(26px) rotateX(14deg); }
+.prism-face.left  { transform: rotateY(-90deg) translateZ(26px) rotateX(14deg); }
+.prism-face.right { transform: rotateY(90deg) translateZ(26px) rotateX(14deg); }
+
+@keyframes spinPrism {
+  0%   { transform: rotateX(-12deg) rotateY(0deg); }
+  100% { transform: rotateX(-12deg) rotateY(360deg); }
+}
+
+#dust-canvas {
+  z-index: 35;
+}
+/* =========================================================
+   STAGE 3: FORGEOS DESKTOP & WALLPAPER
+   ========================================================= */
+#desktop-stage {
+  z-index: 15;
+  overflow: hidden;
+}
+
+.wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #05070c;
+}
+
+#bg-video,
+#wallpaper-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wallpaper-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 50%, rgba(3, 6, 12, 0.55) 100%);
+  pointer-events: none;
+}
+
+/* Minimal Top Status Bar */
+.top-bar {
+  position: fixed;
+  top: 10px;
+  left: 14px;
+  right: 14px;
+  height: 34px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.top-left,
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.os-pill,
+.top-chip,
+.clock-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(15, 20, 30, 0.48);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.os-pill {
+  font-family: var(--mono);
+  color: #7dd3fc;
+}
+
+.top-chip {
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.top-chip:hover {
+  background: rgba(30, 41, 59, 0.72);
+}
+
+.top-chip.panic:hover {
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fecaca;
+}
+
+.chip-svg svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* =========================================================
+   LEFT-SIDE DESKTOP SHORTCUT ICONS
+   ========================================================= */
+.desktop-shortcuts {
+  position: fixed;
+  top: 56px;
+  left: 16px;
+  bottom: 78px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px 12px;
+}
+
+.desk-icon {
+  width: 72px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.desk-icon:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.desk-icon:active {
+  transform: scale(0.95);
+}
+
+.icon-box {
+  width: 40px;
+  height: 40px;
   border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
-.shortcut-item span {
-  font-size: 10.5px;
-  font-weight: 500;
-  color: #f8fafc;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-  text-align: center;
-  white-space: nowrap;
+.icon-box svg {
+  width: 20px;
+  height: 20px;
 }
 
-.game-grad   { background: linear-gradient(135deg, #6366f1, #a855f7); }
-.tiktok-grad { background: linear-gradient(135deg, #111827, #ec4899); }
-.steam-grad  { background: linear-gradient(135deg, #1e3a8a, #0284c7); }
-.cloud-grad  { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
-.chrome-grad { background: linear-gradient(135deg, #ef4444, #f59e0b, #10b981); }
-.google-grad { background: linear-gradient(135deg, #2563eb, #3b82f6); }
-.claude-grad { background: linear-gradient(135deg, #d97706, #ea580c); }
-.gemini-grad { background: linear-gradient(135deg, #4f46e5, #06b6d4); }
+.desk-icon span {
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  line-height: 1.2;
+}
 
+/* Custom Icon Gradients */
+.game-grad   { background: linear-gradient(135deg, #6366f1, #ec4899); }
+.tiktok-grad { background: linear-gradient(135deg, #111827, #0f172a); }
+.steam-grad  { background: linear-gradient(135deg, #1e3a8a, #0284c7); }
+.cloud-grad  { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+.chrome-grad { background: linear-gradient(135deg, #f59e0b, #10b981); }
+.google-grad { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+.c53-grad    { background: linear-gradient(135deg, #8b5cf6, #06b6d4); }
+.gemini-grad { background: linear-gradient(135deg, #3b82f6, #a855f7); }
+
+/* =========================================================
+   COMPACT LIQUID-GLASS DOCK + DETACHED START BUTTON
+   ========================================================= */
 .dock-wrapper {
   position: fixed;
-  bottom: 12px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
+  z-index: 60;
   display: flex;
   align-items: center;
-  gap: 8px;
-  z-index: 50;
+  gap: 10px;
 }
 
-.detached-drawer-btn {
+.detached-start-btn {
   width: 44px;
   height: 44px;
   border-radius: 14px;
+  background: rgba(22, 28, 42, 0.38);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 6px rgba(255, 255, 255, 0.08);
   color: #f8fafc;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
 }
 
-.detached-drawer-btn:hover {
+.detached-start-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.detached-start-btn:hover {
   transform: translateY(-3px) scale(1.05);
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(35, 45, 68, 0.5);
 }
 
-.bottom-dock {
+.liquid-dock {
   height: 50px;
-  padding: 0 10px;
-  border-radius: 16px;
+  padding: 5px 10px;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(20, 26, 38, 0.36) 100%
+  );
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -3px 8px rgba(56, 189, 248, 0.1);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -283,149 +608,215 @@
 
 .dock-item {
   position: relative;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  cursor: grab;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  touch-action: none;
 }
 
 .dock-item:hover {
-  transform: translateY(-4px) scale(1.08);
-}
-
-.dock-item.dragging-extracted {
-  position: fixed;
-  z-index: 999;
-  cursor: grabbing;
-  transform: scale(1.12);
-  pointer-events: none;
+  transform: translateY(-5px) scale(1.1);
 }
 
 .dock-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.38);
 }
 
-.spotify-bg { background: linear-gradient(135deg, #16a34a, #22c55e); }
-.tiktok-bg  { background: linear-gradient(135deg, #09090b, #db2777); }
-.xbox-bg    { background: linear-gradient(135deg, #15803d, #107c10); }
-.ps4-bg     { background: linear-gradient(135deg, #1d4ed8, #00439c); }
+.dock-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.spotify-bg { background: linear-gradient(135deg, #1db954, #15803d); }
+.tiktok-bg  { background: linear-gradient(135deg, #090d16, #1e293b); }
+.xbox-bg    { background: linear-gradient(135deg, #107c10, #16a34a); }
+.ps4-bg     { background: linear-gradient(135deg, #00439c, #1d4ed8); }
 
 .dock-label {
   position: absolute;
-  top: -24px;
+  top: -28px;
   background: rgba(15, 23, 42, 0.85);
-  color: #fff;
-  font-size: 10px;
-  padding: 2px 7px;
-  border-radius: 5px;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
   white-space: nowrap;
 }
 
 .dock-item:hover .dock-label {
   opacity: 1;
+  transform: translateY(0);
 }
 
-.app-drawer {
+/* Extracted Free-Floating Desktop Icons */
+.free-desktop-layer {
   position: fixed;
-  bottom: 72px;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+}
+
+.extracted-icon {
+  position: fixed;
+  pointer-events: auto;
+  z-index: 55;
+  width: 68px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  cursor: grab;
+  touch-action: none;
+}
+
+.extracted-icon span {
+  font-size: 11px;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* =========================================================
+   START MENU & DRAGGABLE IN-OS WINDOWS
+   ========================================================= */
+.start-menu {
+  position: fixed;
+  bottom: 74px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(440px, 92vw);
-  border-radius: 16px;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  z-index: 70;
+  border-radius: 18px;
+  background: rgba(15, 20, 32, 0.68);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
   padding: 14px;
-  z-index: 60;
 }
 
-.drawer-header {
+.start-menu-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
-  font-weight: 600;
+  padding-bottom: 10px;
   margin-bottom: 10px;
-  padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.drawer-header button {
-  background: none;
-  border: none;
-  color: #cbd5e1;
-  cursor: pointer;
-  font-size: 14px;
+.start-menu-header small {
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
-.drawer-grid {
+.start-menu-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 
-.drawer-app {
-  background: rgba(255, 255, 255, 0.07);
+.drawer-item {
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  padding: 10px 6px;
   color: #f8fafc;
-  padding: 9px 8px;
-  border-radius: 10px;
-  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
   cursor: pointer;
-  text-align: left;
   transition: background 0.15s ease;
 }
 
-.drawer-app:hover {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: rgba(56, 189, 248, 0.45);
+.drawer-item:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.4);
 }
 
-.windows-container {
+.drawer-item svg {
+  width: 18px;
+  height: 18px;
+}
+
+.windows-layer {
   position: fixed;
-  inset: 50px 0 68px 0;
+  inset: 0;
+  z-index: 40;
   pointer-events: none;
-  z-index: 30;
 }
 
 .os-window {
-  position: absolute;
-  top: 24px;
+  position: fixed;
+  top: 72px;
   left: 110px;
-  width: min(560px, 88vw);
-  height: min(390px, 72vh);
-  border-radius: 14px;
+  width: min(680px, calc(100vw - 32px));
+  height: min(440px, calc(100vh - 150px));
+  pointer-events: auto;
+  border-radius: 16px;
+  background: rgba(13, 18, 28, 0.78);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  pointer-events: auto;
-  animation: winPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes winPop {
-  from { opacity: 0; transform: scale(0.94) translateY(8px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-.win-header {
-  height: 36px;
+.win-titlebar {
+  height: 38px;
   padding: 0 12px;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  cursor: move;
+  cursor: grab;
+  touch-action: none;
+}
+
+.win-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.win-title svg {
+  width: 15px;
+  height: 15px;
 }
 
 .win-controls {
@@ -433,129 +824,95 @@
   gap: 6px;
 }
 
-.win-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-}
-
-.win-close { background: #ef4444; }
-.win-min   { background: #f59e0b; }
-.win-max   { background: #22c55e; }
-
-.win-body {
-  flex: 1;
-  padding: 14px;
-  overflow-y: auto;
-  font-size: 13px;
-}
-
-.portal-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.portal-card {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.portal-card h4 {
-  font-size: 13px;
-  color: #fff;
-}
-
-.portal-card p {
-  font-size: 11px;
-  color: #cbd5e1;
-}
-
-.primary-btn {
-  background: linear-gradient(135deg, #0284c7, #6366f1);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 7px 12px;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: auto;
-}
-
-.primary-btn:hover {
-  filter: brightness(1.12);
-}
-
-.secondary-btn {
-  background: rgba(255, 255, 255, 0.1);
+.win-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
   color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  padding: 7px 12px;
-  font-size: 11.5px;
+  font-size: 12px;
   cursor: pointer;
-}
-
-.pin-lock-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(4, 6, 12, 0.78);
-  backdrop-filter: blur(18px);
-  z-index: 500;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.pin-box {
-  width: min(320px, 88vw);
-  padding: 24px;
-  border-radius: 16px;
-  text-align: center;
+.win-btn.close:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+}
+
+.win-body {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
-.pin-shield { font-size: 32px; }
-
-.pin-box input {
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 9px;
-  padding: 10px;
-  color: #fff;
-  font-size: 18px;
-  text-align: center;
-  letter-spacing: 0.35em;
-}
-
-.pin-actions {
+.portal-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px;
   display: flex;
-  gap: 8px;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.pin-error {
-  color: #f87171;
-  font-size: 11.5px;
+.portal-card h4 {
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+
+.portal-card p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.launch-pill {
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 8px;
+}
+
+.wp-tile {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wp-tile.active,
+.wp-tile:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
 }
 
 @media (max-width: 640px) {
-  .wp-tag { display: none; }
-  .desktop-shortcuts { gap: 6px 8px; }
-  .shortcut-item { width: 62px; }
-  .sc-icon { width: 34px; height: 34px; }
-  .bottom-dock { height: 46px; padding: 0 8px; }
-  .dock-icon { width: 33px; height: 33px; }
-  .detached-drawer-btn { width: 40px; height: 40px; }
+  .desktop-shortcuts { gap: 8px; }
+  .desk-icon { width: 64px; }
+  .icon-box { width: 36px; height: 36px; }
+  .liquid-dock { height: 46px; padding: 4px 8px; }
+  .dock-icon { width: 34px; height: 34px; }
 }
