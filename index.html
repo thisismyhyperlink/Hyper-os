@@ -1,198 +1,545 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Home - Study Portal</title>
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>forgeOS</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --accent: #91c99b;
+  --glass: rgba(10,15,13,.68);
+  --border: rgba(255,255,255,.12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  color: white;
+  font-family: Inter, sans-serif;
+  background: #07120d;
+}
+
+#desktop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  transition: background-image .5s ease;
+}
+
+#desktop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0,0,0,.22),
+    rgba(0,0,0,.08) 50%,
+    rgba(0,0,0,.38)
+  );
+  pointer-events: none;
+}
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 65px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 35px;
+  z-index: 3;
+}
+
+.brand {
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(22px, 3vw, 35px);
+  font-weight: 800;
+  letter-spacing: 12px;
+  text-shadow: 0 3px 20px rgba(0,0,0,.6);
+  white-space: nowrap;
+}
+
+.clock {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.system {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pill {
+  background: rgba(0,0,0,.38);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 10px 16px;
+  font-size: 12px;
+  backdrop-filter: blur(15px);
+}
+
+.icon-btn {
+  background: rgba(0,0,0,.38);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: white;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+  backdrop-filter: blur(15px);
+  font-size: 16px;
+  transition: .2s;
+}
+
+.icon-btn:hover, .widget:hover {
+  background: rgba(255,255,255,.16);
+  transform: translateY(-2px);
+}
+
+.widgets {
+  position: absolute;
+  top: 155px;
+  right: 3.5%;
+  width: min(310px, 36vw);
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  z-index: 2;
+}
+
+.section-label {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255,255,255,.6);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.widget {
+  padding: 16px;
+  border-radius: 17px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(24px);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  transition: .25s;
+}
+
+.widget-icon {
+  width: 42px;
+  height: 42px;
+  background: rgba(255,255,255,.1);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+}
+
+.widget-info { flex: 1; min-width: 0; }
+
+.widget-info strong {
+  display: block;
+  font-size: 13px;
+}
+
+.widget-info small {
+  display: block;
+  color: rgba(255,255,255,.5);
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+.widget button {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.bottom-hint {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,.42);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 10px 22px;
+  color: rgba(255,255,255,.7);
+  font-size: 11px;
+  backdrop-filter: blur(15px);
+}
+
+.panel {
+  position: absolute;
+  top: 110px;
+  right: 30px;
+  width: min(340px, calc(100vw - 40px));
+  padding: 22px;
+  border-radius: 22px;
+  background: rgba(10,12,12,.9);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(30px);
+  z-index: 5;
+  display: none;
+  animation: appear .25s ease;
+}
+
+.panel.open { display: block; }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel h2 {
+  margin: 0 0 20px;
+  font-size: 18px;
+}
+
+.panel button, .theme-btn {
+  color: white;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.07);
+  border-radius: 12px;
+  padding: 13px;
+  text-align: left;
+  font-family: inherit;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.theme-btn {
+  height: 85px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.theme-btn:hover, .panel button:hover {
+  background: rgba(255,255,255,.16);
+}
+
+.theme-btn span { font-size: 22px; }
+.theme-btn small { font-size: 11px; }
+
+.close {
+  float: right;
+  border: none !important;
+  background: none !important;
+  padding: 0 !important;
+  font-size: 20px;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 16px 0;
+}
+
+@media(max-width:650px) {
+  .topbar { padding: 0 15px; }
+  .brand {
+    top: 90px;
+    font-size: 22px;
+    letter-spacing: 7px;
+  }
+  .widgets {
+    top: 175px;
+    right: 15px;
+    width: min(285px, calc(100vw - 30px));
+  }
+  .bottom-hint { display: none; }
+}
+</style>
 </head>
+
 <body>
-  <!-- STAGE 1: EDUCATIONAL DECOY SCREEN -->
-  <section id="edu-screen" class="stage active">
-    <header class="edu-header">
-      <div class="edu-logo">
-        <span class="edu-badge">EDU</span>
-        <span>StudyGrid Learning Hub</span>
-      </div>
-      <nav class="edu-nav">
-        <span>Courses</span>
-        <span>Assignments</span>
-        <span>Library</span>
-      </nav>
-    </header>
+<div id="desktop">
 
-    <main class="edu-main">
-      <div class="edu-hero">
-        <h1>Welcome back, Student</h1>
-        <p>Select a module below to continue your daily coursework and reading notes.</p>
-      </div>
+  <div class="topbar">
+    <div class="clock" id="clock">00:00</div>
 
-      <div class="edu-grid">
-        <article class="edu-card">
-          <span class="edu-tag">MATH 104</span>
-          <h3>Linear Algebra &amp; Matrices</h3>
-          <p>Module 6: Eigenvalues, vector spaces, and transformations.</p>
-        </article>
-        <article class="edu-card">
-          <span class="edu-tag">HIST 201</span>
-          <h3>Modern World History</h3>
-          <p>Primary source analysis and industrial timeline review.</p>
-        </article>
-        <article class="edu-card">
-          <span class="edu-tag">CS 110</span>
-          <h3>Foundations of Computing</h3>
-          <p>Boolean logic, memory architecture, and algorithmic flow.</p>
-        </article>
-      </div>
-    </main>
-
-    <!-- Bottom-left trigger -->
-    <button id="somewhere-else-btn" class="somewhere-btn" type="button">
-      Somewhere Else
-    </button>
-  </section>
-
-  <!-- DIAGONAL WIPE LAYERS (WHITE -> BLACK) -->
-  <div id="wipe-white" class="diagonal-wipe wipe-white"></div>
-  <div id="wipe-black" class="diagonal-wipe wipe-black"></div>
-
-  <!-- STAGE 2: FORGEOS START & BOOT SEQUENCE -->
-  <section id="boot-stage" class="stage hidden">
-    <canvas id="static-canvas" class="fx-layer hidden"></canvas>
-    <pre id="code-cascade" class="fx-layer code-cascade hidden"></pre>
-
-    <div id="boot-center" class="boot-center">
-      <h1 class="forge-title" data-text="forgeOS">forgeOS</h1>
-      <div class="start-track">
-        <button id="start-os-btn" class="start-btn" type="button">
-          <span id="start-typed-text"></span><span class="cursor">_</span>
-        </button>
-      </div>
+    <div class="system">
+      <div class="pill">◐ &nbsp; Wi-Fi &nbsp; ▰ 100%</div>
+      <button class="icon-btn" onclick="togglePanel('notifications')">♧</button>
+      <button class="icon-btn" onclick="togglePanel('settings')">⚙</button>
     </div>
+  </div>
 
-    <div id="prism-container" class="prism-container hidden">
-      <div id="win-logo" class="win-logo">
-        <div class="pane p1"></div>
-        <div class="pane p2"></div>
-        <div class="pane p3"></div>
-        <div class="pane p4"></div>
+  <div class="brand">forgeOS</div>
+
+  <main class="widgets">
+
+    <section>
+      <div class="section-label">
+        <span>MEDIA</span>
+        <span>NOW PLAYING</span>
       </div>
-      <div id="prism-3d" class="prism-3d hidden">
-        <div class="prism-face front"></div>
-        <div class="prism-face back"></div>
-        <div class="prism-face left"></div>
-        <div class="prism-face right"></div>
+
+      <div class="widget">
+        <div class="widget-icon">♫</div>
+        <div class="widget-info">
+          <strong id="track">Not Playing</strong>
+          <small>Media Player</small>
+        </div>
+        <button onclick="toggleMusic()" id="play">▶</button>
       </div>
-    </div>
-    <canvas id="dust-canvas" class="fx-layer hidden"></canvas>
-  </section>
+    </section>
 
-  <!-- STAGE 3: FORGEOS DESKTOP HUD -->
-  <main id="desktop-stage" class="stage hidden">
-    <div id="wallpaper-layer" class="wallpaper-layer">
-      <video id="bg-video" autoplay loop muted playsinline>
-        <source src="bg.mp4" type="video/mp4" />
-      </video>
-      <canvas id="wallpaper-canvas" class="hidden"></canvas>
-      <div class="wallpaper-vignette"></div>
-    </div>
-
-    <header class="top-bar">
-      <div class="top-left">
-        <span class="os-pill">forgeOS // v2.0</span>
-        <button id="wallpaper-btn" class="top-chip" type="button">
-          <span class="svg-slot" data-icon="wallpaper"></span>
-          <span>Wallpapers (32)</span>
-        </button>
+    <section>
+      <div class="section-label">
+        <span>WORKSPACE</span>
+        <span>YOUR SPACE</span>
       </div>
-      <div class="top-right">
-        <button id="panic-cloak-btn" class="top-chip panic" type="button" title="Return to Study Portal">
-          <span class="svg-slot" data-icon="shield"></span>
-          <span>Study Mode</span>
-        </button>
-        <span id="os-clock" class="clock-pill">12:00 AM</span>
+
+      <div class="widget">
+        <div class="widget-icon">◈</div>
+        <div class="widget-info">
+          <strong>Study Space</strong>
+          <small>Workspace ready</small>
+        </div>
+        <button onclick="notify('Your workspace is ready.')">›</button>
       </div>
-    </header>
+    </section>
 
-    <!-- Left-Side Desktop Shortcut Icons (Custom SVGs injected by script.js) -->
-    <div id="desktop-shortcuts" class="desktop-shortcuts">
-      <button class="desk-icon" data-app="forged-game" type="button">
-        <div class="icon-box game-grad svg-slot" data-icon="forged-game"></div>
-        <span>Forged-Game</span>
-      </button>
-      <button class="desk-icon" data-app="tiktok" type="button">
-        <div class="icon-box tiktok-grad svg-slot" data-icon="tiktok"></div>
-        <span>TikTok</span>
-      </button>
-      <button class="desk-icon" data-app="steam" type="button">
-        <div class="icon-box steam-grad svg-slot" data-icon="steam"></div>
-        <span>Steam</span>
-      </button>
-      <button class="desk-icon" data-app="forge-cloud" type="button">
-        <div class="icon-box cloud-grad svg-slot" data-icon="forge-cloud"></div>
-        <span>Forge-Cloud</span>
-      </button>
-      <button class="desk-icon" data-app="chrome" type="button">
-        <div class="icon-box chrome-grad svg-slot" data-icon="chrome"></div>
-        <span>Chrome</span>
-      </button>
-      <button class="desk-icon" data-app="google" type="button">
-        <div class="icon-box google-grad svg-slot" data-icon="google"></div>
-        <span>Google</span>
-      </button>
-      <button class="desk-icon" data-app="cloud-53" type="button">
-        <div class="icon-box c53-grad svg-slot" data-icon="cloud-53"></div>
-        <span>Cloud 5.3</span>
-      </button>
-      <button class="desk-icon" data-app="gemini" type="button">
-        <div class="icon-box gemini-grad svg-slot" data-icon="gemini"></div>
-        <span>Gemini</span>
-      </button>
-    </div>
-
-    <!-- Drop Zone for Dragged-Out Dock Icons -->
-    <div id="free-desktop-layer" class="free-desktop-layer"></div>
-
-    <!-- Draggable In-OS App Windows Layer -->
-    <div id="windows-layer" class="windows-layer"></div>
-
-    <!-- Start / App Drawer Popover Menu -->
-    <div id="start-menu" class="start-menu hidden">
-      <div class="start-menu-header">
-        <span>forgeOS Applications</span>
-        <small>Click to launch</small>
+    <section>
+      <div class="section-label">
+        <span>ENVIRONMENT</span>
+        <span>LIVE</span>
       </div>
-      <div id="start-menu-grid" class="start-menu-grid"></div>
-    </div>
 
-    <!-- BOTTOM LIQUID-GLASS DOCK + DETACHED START BUTTON -->
-    <div class="dock-wrapper">
-      <button id="detached-start-btn" class="detached-start-btn svg-slot" data-icon="drawer" type="button" title="App Drawer"></button>
+      <div class="widget">
+        <div class="widget-icon">✧</div>
+        <div class="widget-info">
+          <strong id="environment">Emerald</strong>
+          <small>Current environment</small>
+        </div>
+        <button onclick="togglePanel('settings')">›</button>
+      </div>
+    </section>
 
-      <nav id="liquid-dock" class="liquid-dock" aria-label="Application Dock">
-        <button class="dock-item" data-app="spotify" data-draggable-dock="true" type="button" title="Spotify">
-          <div class="dock-icon spotify-bg svg-slot" data-icon="spotify"></div>
-          <span class="dock-label">Spotify</span>
-        </button>
-
-        <button class="dock-item" data-app="tiktok" data-draggable-dock="true" type="button" title="TikTok">
-          <div class="dock-icon tiktok-bg svg-slot" data-icon="tiktok"></div>
-          <span class="dock-label">TikTok</span>
-        </button>
-
-        <button class="dock-item" data-app="xbox" data-draggable-dock="true" type="button" title="Xbox">
-          <div class="dock-icon xbox-bg svg-slot" data-icon="xbox"></div>
-          <span class="dock-label">Xbox</span>
-        </button>
-
-        <button class="dock-item" data-app="ps4" data-draggable-dock="true" type="button" title="PS4">
-          <div class="dock-icon ps4-bg svg-slot" data-icon="ps4"></div>
-          <span class="dock-label">PS4</span>
-        </button>
-      </nav>
-    </div>
   </main>
 
-  <script src="script.js"></script>
+  <div class="bottom-hint">
+    forgeOS · YOUR WORLD, YOUR WORKSPACE
+  </div>
+
+  <div class="panel" id="settings">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>Environments</h2>
+    <p style="font-size:12px;color:#aaa">
+      Change the atmosphere of your desktop.
+    </p>
+
+    <div class="theme-grid">
+      <button class="theme-btn" onclick="setTheme('emerald')">
+        <span>🌿</span><small>Emerald</small>
+      </button>
+      <button class="theme-btn" onclick="setTheme('mono')">
+        <span>◐</span><small>Monochrome</small>
+      </button>
+      <button class="theme-btn" onclick="setTheme('crimson')">
+        <span>🔥</span><small>Crimson</small>
+      </button>
+      <button class="theme-btn" onclick="setTheme('gallery')">
+        <span>◇</span><small>Gallery</small>
+      </button>
+    </div>
+
+    <h3 style="font-size:13px;margin-top:25px">Interface brightness</h3>
+    <input class="range" type="range" min="20" max="100"
+      value="68" oninput="setBrightness(this.value)">
+    <p style="font-size:11px;color:#888">
+      Adjust the transparency of your widgets.
+    </p>
+  </div>
+
+  <div class="panel" id="notifications">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>Notifications</h2>
+    <div class="widget">
+      <div class="widget-icon">✧</div>
+      <div class="widget-info">
+        <strong>Welcome to forgeOS</strong>
+        <small>Your desktop is ready.</small>
+      </div>
+    </div>
+    <p style="font-size:11px;color:#888">
+      You're all caught up.
+    </p>
+  </div>
+
+</div>
+
+<script>
+const desktop = document.getElementById('desktop');
+
+const themes = {
+  emerald: {
+    name: 'Emerald',
+    image: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=2000&q=90'
+  },
+  mono: {
+    name: 'Monochrome',
+    image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=90'
+  },
+  crimson: {
+    name: 'Crimson',
+    image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2000&q=90'
+  },
+  gallery: {
+    name: 'Gallery',
+    image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=2000&q=90'
+  }
+};
+
+function setTheme(theme) {
+  const selected = themes[theme];
+  if (!selected) return;
+
+  desktop.style.backgroundImage =
+    `url("${selected.image}")`;
+
+  document.getElementById('environment').textContent =
+    selected.name;
+
+  localStorage.setItem('forge-theme', theme);
+  closePanels();
+}
+
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit'
+    }) + '  ·  ' +
+    now.toLocaleDateString([], {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    });
+}
+
+function togglePanel(id) {
+  const panel = document.getElementById(id);
+  const wasOpen = panel.classList.contains('open');
+
+  closePanels();
+
+  if (!wasOpen) panel.classList.add('open');
+}
+
+function closePanels() {
+  document.querySelectorAll('.panel')
+    .forEach(p => p.classList.remove('open'));
+}
+
+function setBrightness(value) {
+  document.documentElement.style.setProperty(
+    '--glass',
+    `rgba(10,15,13,${value / 100})`
+  );
+}
+
+let playing = false;
+
+function toggleMusic() {
+  playing = !playing;
+
+  document.getElementById('track').textContent =
+    playing ? 'Demo Track' : 'Not Playing';
+
+  document.getElementById('play').textContent =
+    playing ? 'Ⅱ' : '▶';
+}
+
+function notify(message) {
+  alert(message);
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+const savedTheme = localStorage.getItem('forge-theme');
+setTheme(savedTheme && themes[savedTheme] ? savedTheme : 'emerald');
+
+// =================================
+// forgeOS v0.2 CONTROL CENTER
+// =================================
+
+function toggleControl() {
+  const panel = document.getElementById('controlCenter');
+  panel.classList.toggle('open');
+  closePanels();
+}
+
+function toggleTile(id) {
+  const tile = document.getElementById(id);
+
+  tile.classList.toggle('active');
+
+  const status = tile.querySelector('small');
+
+  status.textContent = tile.classList.contains('active')
+    ? 'On'
+    : 'Off';
+}
+
+function ccBrightness(value) {
+  document.getElementById('desktop')
+    .style.setProperty('--wallpaper-brightness', value / 80);
+
+  document.getElementById('desktop')
+    .style.filter = `brightness(${value / 80})`;
+}
+
+function ccVolume(value) {
+  console.log('forgeOS volume:', value);
+}
+
+// Close panels with Escape
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    closePanels();
+
+    const control = document.getElementById('controlCenter');
+
+    if (control) {
+      control.classList.remove('open');
+    }
+  }
+});
+
+console.log('forgeOS v0.2 Control Center loaded.');
+
+</script>
 </body>
 </html>
