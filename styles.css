@@ -153,3 +153,136 @@ input:focus, textarea:focus, select:focus {
   }
 }
 
+/* UNIVERSITY EXPERIENCE PLACE */
+
+#university-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 50% 20%, #244c3b 0%, transparent 55%),
+    linear-gradient(145deg, #07130f, #101b17 55%, #050908);
+  color: #f3f1e8;
+  font-family: Georgia, serif;
+  transition: opacity .8s ease, visibility .8s ease;
+}
+
+#university-gate.gate-exit {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.uni-card {
+  width: min(100%, 490px);
+  text-align: center;
+  padding: 48px 34px;
+  border: 1px solid rgba(222, 210, 170, .25);
+  background: rgba(255,255,255,.045);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 25px 100px #0008;
+  animation: uni-appear 1s ease both;
+}
+
+.uni-symbol {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b9a77c;
+  border-radius: 50%;
+  color: #d8c99e;
+  font-size: 30px;
+}
+
+.uni-overline {
+  color: #b9a77c;
+  font: 10px Arial, sans-serif;
+  letter-spacing: 4px;
+}
+
+.uni-card h1 {
+  font-size: clamp(34px, 8vw, 48px);
+  line-height: 1.08;
+  font-weight: 400;
+  margin: 20px 0;
+}
+
+.uni-description {
+  color: #b8c0b9;
+  font: 13px Arial, sans-serif;
+  letter-spacing: 1px;
+}
+
+.uni-divider {
+  height: 1px;
+  background: #b9a77c55;
+  margin: 34px 0;
+}
+
+.uni-card label {
+  display: block;
+  text-align: left;
+  color: #c8b98f;
+  font: 10px Arial, sans-serif;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+#uni-code {
+  width: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  background: #ffffff0b;
+  border: 1px solid #ffffff30;
+  color: white;
+  outline: none;
+  text-align: center;
+  letter-spacing: 8px;
+  font-size: 20px;
+}
+
+#uni-code:focus {
+  border-color: #c8b98f;
+}
+
+.uni-card button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 17px;
+  border: none;
+  background: #b9a77c;
+  color: #101810;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.uni-card button:hover {
+  background: #e0d1a8;
+}
+
+#uni-error {
+  display: none;
+  color: #e7a49a;
+  font: 12px Arial, sans-serif;
+}
+
+.uni-footer {
+  display: block;
+  margin-top: 35px;
+  color: #758078;
+  font: 9px Arial, sans-serif;
+  letter-spacing: 2px;
+}
+
+@keyframes uni-appear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
