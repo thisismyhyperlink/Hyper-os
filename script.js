@@ -1,4 +1,3 @@
-</script>
 
 function enterForgeOS() {
   const code = document.getElementById("uni-code").value;
